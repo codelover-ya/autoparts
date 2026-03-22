@@ -1,0 +1,105 @@
+<div>
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a ui-sref="admin.orders" class="btn btn-outline-secondary btn-sm">
+      <i class="fas fa-arrow-left me-1"></i>Заказы
+    </a>
+    <h4 class="fw-bold mb-0" ng-if="order">Заказ #{{order.id}}</h4>
+  </div>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div class="row g-4" ng-if="order && !loading">
+    <div class="col-md-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Состав заказа</div>
+        <div class="card-body p-0">
+          <table class="table mb-0 align-middle">
+            <thead class="table-light">
+              <tr><th>Товар</th><th>Артикул</th><th class="text-center">Кол-во</th><th class="text-end">Цена</th><th class="text-end">Итого</th></tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="item in order.items">
+                <td class="fw-semibold small">{{item.product_name}}</td>
+                <td class="text-muted small">{{item.product_sku}}</td>
+                <td class="text-center">{{item.quantity}}</td>
+                <td class="text-end">{{item.unit_price | number:2}} ₸</td>
+                <td class="text-end fw-bold">{{item.total_price | number:2}} ₸</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="text-end fw-bold">Итого</td>
+                <td class="text-end fw-bold text-primary">{{order.total_amount | number:2}} ₸</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4" ng-if="order.shipping_address">
+        <div class="card-header fw-bold">Адрес доставки</div>
+        <div class="card-body"><p class="text-muted mb-0">{{order.shipping_address}}</p></div>
+      </div>
+
+      <div class="card shadow-sm" ng-if="order.notes">
+        <div class="card-header fw-bold">Комментарий</div>
+        <div class="card-body"><p class="mb-0 text-muted">{{order.notes}}</p></div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Текущий статус</div>
+        <div class="card-body">
+          <div class="text-center mb-3">
+            <span class="badge fs-5 {{statusClass(order.status)}} px-4 py-2">
+              {{statusLabel(order.status)}}
+            </span>
+          </div>
+          <p class="text-muted small mb-0">Клиент: Пользователь #{{order.user_id}}</p>
+          <p class="text-muted small mb-0">Дата: {{order.created_at | date:'dd.MM.yyyy HH:mm'}}</p>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4" ng-if="nextStatuses.length > 0">
+        <div class="card-header fw-bold">Изменить статус</div>
+        <div class="card-body">
+          <div class="alert alert-success small" ng-if="success">{{success}}</div>
+          <div class="alert alert-danger small" ng-if="error">{{error}}</div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Новый статус</label>
+            <select class="form-select form-select-sm" ng-model="statusUpdate.status">
+              <option value="">Выберите статус...</option>
+              <option ng-repeat="s in nextStatuses" value="{{s}}">{{statusLabel(s)}}</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Комментарий (необязательно)</label>
+            <textarea class="form-control form-control-sm" rows="2" ng-model="statusUpdate.comment"
+                      placeholder="Добавить комментарий..."></textarea>
+          </div>
+          <button class="btn btn-primary w-100 btn-sm" ng-click="updateStatus()"
+                  ng-disabled="updating || !statusUpdate.status">
+            <span ng-if="!updating"><i class="fas fa-sync me-1"></i>Обновить статус</span>
+            <span ng-if="updating"><span class="spinner-border spinner-border-sm me-1"></span>Обновляю...</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card shadow-sm" ng-if="order.status_history && order.status_history.length > 0">
+        <div class="card-header fw-bold">История</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item small" ng-repeat="h in order.status_history | orderBy:'-created_at'">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="badge bg-secondary">{{statusLabel(h.status)}}</span>
+              <span class="text-muted">{{h.created_at | date:'dd.MM.yyyy'}}</span>
+            </div>
+            <p class="mb-0 text-muted mt-1" ng-if="h.comment">{{h.comment}}</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

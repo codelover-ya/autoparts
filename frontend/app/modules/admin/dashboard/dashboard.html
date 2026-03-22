@@ -1,0 +1,99 @@
+<div>
+  <h4 class="fw-bold mb-4">Дашборд</h4>
+
+  <div class="text-center py-4" ng-if="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div ng-if="!loading && stats">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+              <i class="fas fa-users fa-lg text-primary"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Пользователей</p>
+              <h3 class="fw-bold mb-0">{{stats.total_users}}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-success bg-opacity-10 p-3">
+              <i class="fas fa-box-open fa-lg text-success"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Товаров</p>
+              <h3 class="fw-bold mb-0">{{stats.total_products}}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+              <i class="fas fa-shopping-bag fa-lg text-warning"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Заказов</p>
+              <h3 class="fw-bold mb-0">{{stats.total_orders}}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-danger bg-opacity-10 p-3">
+              <i class="fas fa-clock fa-lg text-danger"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Новых заказов</p>
+              <h3 class="fw-bold mb-0">{{stats.pending_orders}}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-warning d-flex align-items-center gap-3" ng-if="stats.low_stock_products > 0">
+      <i class="fas fa-warehouse fa-lg"></i>
+      <div>
+        <strong>{{stats.low_stock_products}} товаров</strong> заканчиваются на складе (≤5 шт.).
+        <a ui-sref="admin.inventory({low_stock: true})" class="alert-link ms-2">Управление складом →</a>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Последние заказы</span>
+        <a ui-sref="admin.orders" class="btn btn-sm btn-outline-primary">Все заказы</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="text-center py-4 text-muted" ng-if="recentOrders.length === 0">Заказов пока нет</div>
+        <div class="table-responsive" ng-if="recentOrders.length > 0">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+              <tr><th>#</th><th>Пользователь</th><th>Сумма</th><th>Статус</th><th>Дата</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="o in recentOrders">
+                <td><strong>#{{o.id}}</strong></td>
+                <td>Пользователь #{{o.user_id}}</td>
+                <td>{{o.total_amount | number:2}} ₸</td>
+                <td><span class="badge {{statusClass(o.status)}}">{{statusLabel(o.status)}}</span></td>
+                <td class="text-muted small">{{o.created_at | date:'dd.MM.yyyy'}}</td>
+                <td><a ui-sref="admin.order-detail({id: o.id})" class="btn btn-sm btn-outline-secondary">Открыть</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

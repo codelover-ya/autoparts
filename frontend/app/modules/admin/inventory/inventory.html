@@ -1,0 +1,86 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Управление складом</h4>
+    <div class="form-check form-switch">
+      <input class="form-check-input" type="checkbox" id="lowStockToggle"
+             ng-model="lowStockOnly" ng-change="page=1; load()" />
+      <label class="form-check-label fw-semibold" for="lowStockToggle">
+        Только заканчивающиеся (≤5 шт.)
+      </label>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="text-center py-5" ng-if="loading">
+        <div class="spinner-border text-primary"></div>
+      </div>
+
+      <div class="table-responsive" ng-if="!loading && items.length > 0">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>SKU</th>
+              <th>Название товара</th>
+              <th class="text-center">На складе</th>
+              <th class="text-center">Статус</th>
+              <th class="text-end">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="item in items">
+              <td class="text-muted small">{{item.sku}}</td>
+              <td class="fw-semibold small">{{item.name}}</td>
+              <td class="text-center">
+                <span ng-if="editing[item.id] === undefined" class="{{stockClass(item.stock_quantity)}}">
+                  {{item.stock_quantity}} шт.
+                </span>
+                <input ng-if="editing[item.id] !== undefined" type="number"
+                       class="form-control form-control-sm text-center d-inline-block" style="width:90px"
+                       ng-model="editing[item.id]" min="0" />
+              </td>
+              <td class="text-center">
+                <span class="badge" ng-class="item.is_active ? 'bg-success' : 'bg-secondary'">
+                  {{item.is_active ? 'Активен' : 'Скрыт'}}
+                </span>
+              </td>
+              <td class="text-end">
+                <div ng-if="editing[item.id] === undefined">
+                  <button class="btn btn-sm btn-outline-primary" ng-click="startEdit(item)">
+                    <i class="fas fa-edit me-1"></i>Изменить
+                  </button>
+                </div>
+                <div ng-if="editing[item.id] !== undefined" class="d-flex gap-1 justify-content-end">
+                  <button class="btn btn-sm btn-success" ng-click="saveStock(item)">
+                    <i class="fas fa-save me-1"></i>Сохранить
+                  </button>
+                  <button class="btn btn-sm btn-outline-secondary" ng-click="cancelEdit(item)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-center py-4 text-muted" ng-if="!loading && items.length === 0">
+        <i class="fas fa-warehouse fa-2x mb-2"></i>
+        <p>{{lowStockOnly ? 'Заканчивающихся товаров нет!' : 'Товары не найдены'}}</p>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center" ng-if="totalPages > 1">
+      <small class="text-muted">Всего: {{total}} товаров</small>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" ng-class="{disabled: page===1}">
+          <a class="page-link" ng-click="page=page-1; load()"><i class="fas fa-chevron-left"></i></a>
+        </li>
+        <li class="page-item active"><a class="page-link">{{page}} / {{totalPages}}</a></li>
+        <li class="page-item" ng-class="{disabled: page===totalPages}">
+          <a class="page-link" ng-click="page=page+1; load()"><i class="fas fa-chevron-right"></i></a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

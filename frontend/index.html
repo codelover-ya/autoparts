@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <title>JapanParts — Автозапчасти</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/css/main.css" />
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.8.3/angular.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/angular-ui-router/1.0.30/angular-ui-router.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+
+  <script src="/app/app.module.js"></script>
+  <script src="/app/app.routes.js"></script>
+  <script src="/app/core/services/api.service.js"></script>
+  <script src="/app/core/services/auth.service.js"></script>
+  <script src="/app/core/services/cart.service.js"></script>
+  <script src="/app/core/interceptors/auth.interceptor.js"></script>
+  <script src="/app/core/services/nav.controller.js"></script>
+
+  <script src="/app/modules/home/home.controller.js"></script>
+  <script src="/app/modules/auth/login.controller.js"></script>
+  <script src="/app/modules/auth/register.controller.js"></script>
+  <script src="/app/modules/auth/forgot-password.controller.js"></script>
+  <script src="/app/modules/catalog/catalog.controller.js"></script>
+  <script src="/app/modules/cars/cars.controller.js"></script>
+  <script src="/app/modules/product/product.controller.js"></script>
+  <script src="/app/modules/cart/cart.controller.js"></script>
+  <script src="/app/modules/orders/orders.controller.js"></script>
+  <script src="/app/modules/profile/profile.controller.js"></script>
+
+  <script src="/app/modules/admin/admin.controller.js"></script>
+  <script src="/app/modules/admin/dashboard/dashboard.controller.js"></script>
+  <script src="/app/modules/admin/products/products.controller.js"></script>
+  <script src="/app/modules/admin/categories/categories.controller.js"></script>
+  <script src="/app/modules/admin/orders/orders.controller.js"></script>
+  <script src="/app/modules/admin/users/users.controller.js"></script>
+  <script src="/app/modules/admin/inventory/inventory.controller.js"></script>
+</head>
+<body ng-app="autoparts">
+
+  <!-- ══ PUBLIC HEADER ══════════════════════════════════════════════════════ -->
+  <div ng-hide="isAdminState()">
+
+    <!-- Main nav -->
+    <nav class="main-nav" ng-controller="NavController">
+      <div class="container d-flex align-items-center gap-3">
+
+        <!-- Logo -->
+        <a class="nav-logo" ui-sref="home">
+          <i class="fas fa-plus-circle nav-logo-icon"></i>japanparts
+        </a>
+
+        <!-- Catalog btn -->
+        <a class="nav-catalog-btn" ui-sref="catalog">
+          <i class="fas fa-th-list me-2"></i>Каталоги
+        </a>
+
+        <!-- Search -->
+        <div class="nav-search-wrap flex-grow-1">
+          <input type="text" ng-model="searchQuery" placeholder="Название, артикул, SKU..."
+                 ng-keydown="$event.keyCode === 13 && search()" />
+          <button class="nav-search-btn" ng-click="search()">
+            <i class="fas fa-search"></i>
+          </button>
+        </div>
+
+        <!-- Icon buttons -->
+        <div class="d-flex align-items-center gap-1">
+          <a class="nav-icon-btn" ui-sref="cart">
+            <span class="nav-icon-badge" ng-if="cartService.itemCount > 0">{{cartService.itemCount}}</span>
+            <i class="fas fa-shopping-cart"></i>
+            <span>Корзина</span>
+          </a>
+          <a class="nav-icon-btn" ui-sref="orders">
+            <i class="fas fa-box"></i>
+            <span>Заказы</span>
+          </a>
+
+          <!-- User dropdown -->
+          <div class="nav-dropdown" ng-if="authService.isLoggedIn()">
+            <a class="nav-icon-btn" ng-click="toggleUserMenu()">
+              <i class="fas fa-user"></i>
+              <span>{{authService.currentUser.first_name || 'Аккаунт'}}</span>
+            </a>
+            <div class="nav-dropdown-menu" ng-show="showUserMenu">
+              <a ui-sref="profile" ng-click="showUserMenu=false"><i class="fas fa-user-circle fa-fw text-muted"></i>Мой профиль</a>
+              <a ui-sref="orders" ng-click="showUserMenu=false"><i class="fas fa-box fa-fw text-muted"></i>Мои заказы</a>
+              <a ui-sref="cart" ng-click="showUserMenu=false"><i class="fas fa-shopping-cart fa-fw text-muted"></i>Корзина</a>
+              <span ng-if="authService.isAdmin()">
+                <hr>
+                <a ui-sref="admin.dashboard" ng-click="showUserMenu=false"><i class="fas fa-cog fa-fw" style="color:var(--red)"></i>Администрирование</a>
+              </span>
+              <hr>
+              <a ng-click="authService.logout(); showUserMenu=false" class="text-danger">
+                <i class="fas fa-sign-out-alt fa-fw"></i>Выйти
+              </a>
+            </div>
+          </div>
+
+          <div class="d-flex gap-1" ng-if="!authService.isLoggedIn()">
+            <a class="nav-icon-btn" ui-sref="login">
+              <i class="fas fa-sign-in-alt"></i>
+              <span>Войти</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Sub nav -->
+    <div class="sub-nav">
+      <div class="container d-flex align-items-center">
+        <a ui-sref="home">Главная</a>
+        <a ui-sref="catalog">Каталог</a>
+        <a ui-sref="car-selector">Подбор по авто</a>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <a href="tel:+77028288929"
+             class="phone-right text-decoration-none"
+             style="color:var(--text-main)">
+            <i class="fas fa-phone me-1" style="color:var(--red)"></i>+7 (702) 828-89-29
+          </a>
+          <a href="https://wa.me/77028288929"
+             target="_blank"
+             title="Написать в WhatsApp"
+             style="display:inline-flex;align-items:center;gap:5px;background:#25D366;color:white;border-radius:6px;padding:4px 10px;font-size:0.78rem;font-weight:600;text-decoration:none;transition:background 0.15s"
+             onmouseover="this.style.background='#1ebe5d'"
+             onmouseout="this.style.background='#25D366'">
+            <i class="fab fa-whatsapp" style="font-size:1rem"></i>WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN CONTENT ════════════════════════════════════════════════════════ -->
+  <div ui-view></div>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════════════════════════ -->
+  <footer class="site-footer" ng-hide="isAdminState()">
+    <div class="container">
+      <!-- Footer top bar -->
+      <div class="footer-top">
+        <a class="nav-logo" ui-sref="home" style="margin-bottom:0">
+          <i class="fas fa-plus-circle nav-logo-icon"></i>japanparts
+        </a>
+        <a class="footer-link" style="display:inline;margin:0 20px 0 0" href="#">% Акции</a>
+        <a class="footer-link" style="display:inline;margin:0 20px 0 0" href="#">🔥 Спецпредложения</a>
+        <a class="footer-link" style="display:inline;margin:0 20px 0 0" href="#">🎁 Подарочные карты</a>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-md-2">
+          <div class="footer-col-title">Клиентам</div>
+          <a class="footer-link" href="#">Условия доставки</a>
+          <a class="footer-link" href="#">Способы оплаты</a>
+          <a class="footer-link" href="#">Возврат товара</a>
+          <a class="footer-link" href="#">Как сделать заказ</a>
+        </div>
+        <div class="col-md-2">
+          <div class="footer-col-title">Компания</div>
+          <a class="footer-link" href="#">О нас</a>
+          <a class="footer-link" href="#">Новости</a>
+          <a class="footer-link" href="#">Вакансии</a>
+          <a class="footer-link" href="#">Поставщикам</a>
+        </div>
+        <div class="col-md-2">
+          <div class="footer-col-title">Каталоги</div>
+          <a class="footer-link" ui-sref="catalog">Все запчасти</a>
+          <a class="footer-link" ui-sref="car-selector">Подбор по авто</a>
+          <a class="footer-link" ui-sref="home">Марки автомобилей</a>
+        </div>
+        <div class="col-md-4">
+          <div class="footer-col-title">Автозапчасти</div>
+          <div class="row">
+            <div class="col-6">
+              <a class="footer-link" ui-sref="catalog({category: 'filters'})">Фильтры</a>
+              <a class="footer-link" ui-sref="catalog({category: 'brake-system'})">Тормозная система</a>
+              <a class="footer-link" ui-sref="catalog({category: 'suspension'})">Подвеска</a>
+              <a class="footer-link" ui-sref="catalog({category: 'engine'})">Двигатель</a>
+            </div>
+            <div class="col-6">
+              <a class="footer-link" ui-sref="catalog({category: 'electrical'})">Электросистемы</a>
+              <a class="footer-link" ui-sref="catalog({category: 'cooling-system'})">Охлаждение</a>
+              <a class="footer-link" ui-sref="catalog({category: 'transmission'})">Трансмиссия</a>
+              <a class="footer-link" ui-sref="catalog({category: 'exhaust'})">Выхлоп</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-2">
+          <div class="footer-col-title">Мы в соцсетях</div>
+          <div class="d-flex gap-2 mt-1">
+            <a href="#" class="footer-link" style="display:inline"><i class="fab fa-telegram fa-lg"></i></a>
+            <a href="#" class="footer-link" style="display:inline"><i class="fab fa-vk fa-lg"></i></a>
+            <a href="#" class="footer-link" style="display:inline"><i class="fab fa-youtube fa-lg"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-copy">© 2024 JapanParts — автозапчасти для японских и корейских автомобилей</p>
+    </div>
+  </footer>
+
+  <!-- Scroll to top -->
+  <button class="scroll-to-top" ng-class="{hidden: !showScrollTop}" ng-click="scrollToTop()">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+</body>
+</html>

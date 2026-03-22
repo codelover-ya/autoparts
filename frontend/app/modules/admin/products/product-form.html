@@ -1,0 +1,122 @@
+<div>
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a ui-sref="admin.products" class="btn btn-outline-secondary btn-sm">
+      <i class="fas fa-arrow-left me-1"></i>Назад
+    </a>
+    <h4 class="fw-bold mb-0">{{isEdit ? 'Редактировать товар' : 'Добавить новый товар'}}</h4>
+  </div>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div class="row g-4" ng-if="!loading">
+    <div class="col-md-8">
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold">Информация о товаре</div>
+        <div class="card-body">
+          <div class="alert alert-danger" ng-if="error">{{error}}</div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Название <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" ng-model="product.name" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">SKU <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" ng-model="product.sku" required ng-disabled="isEdit" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Артикул</label>
+              <input type="text" class="form-control" ng-model="product.article_number" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Цена <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" class="form-control" ng-model="product.price" min="0" step="0.01" required />
+                <span class="input-group-text">₸</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Количество на складе</label>
+              <input type="number" class="form-control" ng-model="product.stock_quantity" min="0" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Категория</label>
+              <select class="form-select" ng-model="product.category_id"
+                      ng-options="c.id as c.name for c in categories">
+                <option value="">-- Без категории --</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Бренд</label>
+              <select class="form-select" ng-model="product.brand_id"
+                      ng-options="b.id as b.name for b in brands">
+                <option value="">-- Без бренда --</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Краткое описание</label>
+              <input type="text" class="form-control" ng-model="product.short_description"
+                     placeholder="Краткое описание товара" />
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Полное описание</label>
+              <textarea class="form-control" rows="4" ng-model="product.full_description"
+                        placeholder="Подробное описание..."></textarea>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" ng-model="product.is_active" id="isActiveSwitch" />
+                <label class="form-check-label fw-semibold" for="isActiveSwitch">Активен (виден в магазине)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-primary" ng-click="save()" ng-disabled="saving">
+            <span ng-if="!saving"><i class="fas fa-save me-2"></i>{{isEdit ? 'Сохранить' : 'Создать товар'}}</span>
+            <span ng-if="saving"><span class="spinner-border spinner-border-sm me-2"></span>Сохраняю...</span>
+          </button>
+          <a ui-sref="admin.products" class="btn btn-outline-secondary">Отмена</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm mb-3" ng-if="isEdit">
+        <div class="card-header fw-bold">Изображения</div>
+        <div class="card-body">
+          <div class="mb-3" ng-if="product.images && product.images.length > 0">
+            <div class="d-flex gap-2 flex-wrap">
+              <div ng-repeat="img in product.images" class="position-relative">
+                <img ng-src="{{img.url}}" width="70" height="70" class="rounded border" style="object-fit:contain" />
+                <span class="position-absolute top-0 start-0 badge bg-success" ng-if="img.is_primary" style="font-size:8px">Главное</span>
+              </div>
+            </div>
+          </div>
+          <div class="input-group input-group-sm">
+            <input type="url" class="form-control" ng-model="newImageUrl" placeholder="URL изображения..." />
+            <button class="btn btn-primary" ng-click="addImage()">Добавить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold">Статус</div>
+        <div class="card-body small">
+          <p class="mb-1"><strong>Видимость:</strong>
+            <span ng-class="product.is_active ? 'text-success' : 'text-danger'">
+              {{product.is_active ? 'Активен' : 'Скрыт'}}
+            </span>
+          </p>
+          <p class="mb-1" ng-if="isEdit"><strong>SKU:</strong> {{product.sku}}</p>
+          <p class="mb-0" ng-if="isEdit"><strong>На складе:</strong>
+            <span ng-class="product.stock_quantity > 0 ? 'text-success' : 'text-danger'">
+              {{product.stock_quantity}} шт.
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

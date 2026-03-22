@@ -1,0 +1,120 @@
+<div class="container py-4">
+  <nav class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a ui-sref="home">Каталог</a></li>
+      <li class="breadcrumb-item"><a ui-sref="car-brand({brandId: carBrand.id})">{{carBrand.name}}</a></li>
+      <li class="breadcrumb-item"><a ui-sref="car-model({brandId: carBrand.id, modelId: carModel.id})">{{carModel.name}}</a></li>
+      <li class="breadcrumb-item active">{{modification.name}}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h5 fw-bold mb-1">
+    Автозапчасти {{carBrand.name}} {{carModel.name}} {{modification.name}}
+  </h1>
+
+  <!-- Карточка модификации -->
+  <div class="border rounded p-3 mb-4 bg-white d-flex align-items-start gap-3" style="max-width:500px" ng-if="modification">
+    <img src="https://placehold.co/120x80/f5f5f5/666?text={{carBrand.name}}"
+         class="rounded" style="width:120px;height:80px;object-fit:cover" />
+    <div class="small">
+      <div class="fw-bold fs-6">{{carBrand.name}}</div>
+      <div class="text-muted">{{carModel.name}} {{modification.name}}</div>
+      <div class="text-muted">{{modification.year_from}}{{modification.year_to ? ' - ' + modification.year_to : ' - н.в.'}}</div>
+      <div class="text-muted" ng-if="modification.engine_code">
+        Код {{modification.engine_code}} {{modification.fuel_type}}, {{modification.engine_volume_cc}} см³
+      </div>
+      <div class="text-muted" ng-if="modification.power_hp">
+        {{modification.body_type}}, {{modification.power_hp}} л.с.
+      </div>
+    </div>
+  </div>
+
+  <!-- Вкладки -->
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <a class="nav-link active fw-semibold text-danger border-bottom border-danger border-2">
+        <i class="fas fa-tools me-2"></i>Каталог запчастей
+      </a>
+    </li>
+  </ul>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-danger"></div>
+    <p class="mt-2 text-muted">Загрузка запчастей...</p>
+  </div>
+
+  <div ng-if="!loading">
+    <!-- Нет товаров -->
+    <div class="text-center py-5" ng-if="products.length === 0">
+      <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+      <h5 class="text-muted">Запчасти не найдены</h5>
+      <p class="text-muted small">Для данной модификации запчасти ещё не добавлены</p>
+      <button class="btn btn-danger mt-2" ng-click="goToCatalog()">
+        <i class="fas fa-search me-2"></i>Смотреть весь каталог
+      </button>
+    </div>
+
+    <!-- Каталог запчастей -->
+    <div class="row" ng-if="products.length > 0">
+
+      <!-- Левая: дерево категорий -->
+      <div class="col-md-3">
+        <div class="parts-tree">
+          <div class="parts-tree-item"
+               ng-class="{active: activeCategory === null}"
+               ng-click="setCategory(null)">
+            <i class="fas fa-list me-2"></i>Все запчасти
+            <span class="badge bg-secondary ms-1 float-end">{{products.length}}</span>
+          </div>
+          <div ng-repeat="cat in getCategoriesWithProducts()">
+            <div class="parts-tree-item"
+                 ng-class="{active: activeCategory === cat.id}"
+                 ng-click="setCategory(cat.id)">
+              <i class="fas fa-minus me-2 text-danger"></i>{{cat.name}}
+              <span class="badge bg-secondary ms-1 float-end">{{getProductsByCategory(cat.id).length}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Правая: список товаров -->
+      <div class="col-md-9">
+        <div class="border rounded bg-white p-3">
+          <div class="mb-3 d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+              Найдено: <strong>{{getProductsByCategory(activeCategory).length}}</strong> запчастей
+            </span>
+            <button class="btn btn-sm btn-outline-secondary" ng-click="goToCatalog()">
+              <i class="fas fa-th me-1"></i>Полный каталог
+            </button>
+          </div>
+
+          <div class="list-group list-group-flush">
+            <div class="list-group-item d-flex align-items-center gap-3 py-3"
+                 ng-repeat="product in getProductsByCategory(activeCategory)">
+              <img ng-src="{{getProductImage(product)}}" width="70" height="70"
+                   class="rounded border flex-shrink-0" style="object-fit:contain" />
+              <div class="flex-grow-1">
+                <a ui-sref="product({slug: product.slug})"
+                   class="fw-semibold text-decoration-none text-dark">
+                  {{product.name}}
+                </a>
+                <div class="text-muted small">Арт: {{product.sku}} · {{product.brand.name}}</div>
+                <div class="small" ng-class="product.stock_quantity > 0 ? 'text-success' : 'text-danger'">
+                  <i class="fas fa-circle" style="font-size:8px"></i>
+                  {{product.stock_quantity > 0 ? 'В наличии' : 'Нет в наличии'}}
+                </div>
+              </div>
+              <div class="text-end flex-shrink-0">
+                <div class="fw-bold text-primary fs-5">{{product.price | number:2}} ₸</div>
+                <a ui-sref="product({slug: product.slug})" class="btn btn-danger btn-sm mt-1">
+                  Купить
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

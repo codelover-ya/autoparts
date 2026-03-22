@@ -1,0 +1,411 @@
+<div class="cat-page" ng-click="openDropdown=null; showYearPicker=false">
+
+  <!-- ── Breadcrumb ───────────────────────────────────────────────────── -->
+  <div class="cat-breadcrumb">
+    <div class="container">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a ui-sref="home">Главная</a></li>
+        <li class="breadcrumb-item active">Каталог запчастей</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ── Подбор по авто (top bar) ─────────────────────────────────────── -->
+  <div class="cat-car-bar">
+    <div class="container">
+      <div class="cat-car-bar-inner">
+        <div class="cat-car-bar-title">
+          <i class="fas fa-car"></i>Подбор по автомобилю
+        </div>
+        <div class="cat-car-fields">
+
+          <div class="cat-car-field">
+            <div class="cat-car-label">Марка</div>
+            <div class="cst-box" ng-click="toggleDropdown('csel-brand', $event)"
+                 ng-class="{active: openDropdown==='csel-brand', filled: carSel.brand}">
+              <span ng-if="!carSel.brand" class="cst-ph">Выберите марку</span>
+              <span ng-if="carSel.brand" class="cst-val">{{carSel.brand.name}}</span>
+              <i class="fas fa-chevron-down cst-arrow" ng-class="{rotated: openDropdown==='csel-brand'}"></i>
+            </div>
+            <div class="cst-dropdown" ng-if="openDropdown === 'csel-brand'">
+              <div class="cst-search-wrap">
+                <input class="cst-search" type="text" ng-model="cselBrandSearch"
+                       placeholder="Поиск..." ng-click="$event.stopPropagation()" autofocus />
+              </div>
+              <div class="cst-option" ng-repeat="cb in carBrands | filter:{name: cselBrandSearch}"
+                   ng-class="{selected: carSel.brand && carSel.brand.id === cb.id}"
+                   ng-click="selectCarBrand(cb); openDropdown=null; cselBrandSearch=''">{{cb.name}}</div>
+            </div>
+          </div>
+
+          <div class="cat-car-field">
+            <div class="cat-car-label">Модель</div>
+            <div class="cst-box" ng-click="carSel.brand && toggleDropdown('csel-model', $event)"
+                 ng-class="{active: openDropdown==='csel-model', filled: carSel.model, 'cst-disabled': !carSel.brand}">
+              <span ng-if="!carSel.model" class="cst-ph">{{carSel.brand ? 'Выберите модель' : '—'}}</span>
+              <span ng-if="carSel.model" class="cst-val">{{carSel.model.name}}</span>
+              <i class="fas fa-chevron-down cst-arrow" ng-class="{rotated: openDropdown==='csel-model'}"></i>
+            </div>
+            <div class="cst-dropdown" ng-if="openDropdown === 'csel-model'">
+              <div class="cst-search-wrap">
+                <input class="cst-search" type="text" ng-model="cselModelSearch"
+                       placeholder="Поиск..." ng-click="$event.stopPropagation()" autofocus />
+              </div>
+              <div class="cst-option" ng-repeat="m in carModels | filter:{name: cselModelSearch}"
+                   ng-class="{selected: carSel.model && carSel.model.id === m.id}"
+                   ng-click="selectCarModel(m); openDropdown=null; cselModelSearch=''">
+                <span>{{m.name}}</span>
+                <span class="cst-opt-sub">{{m.year_from}}–{{m.year_to || 'н.в.'}}</span>
+              </div>
+              <div class="cst-empty" ng-if="carModels.length === 0">
+                <span class="spinner-border spinner-border-sm me-2"></span>Загрузка...
+              </div>
+            </div>
+          </div>
+
+          <div class="cat-car-field">
+            <div class="cat-car-label">Модификация</div>
+            <div class="cst-box" ng-click="carSel.model && carMods.length && toggleDropdown('csel-mod', $event)"
+                 ng-class="{active: openDropdown==='csel-mod', filled: carSel.mod, 'cst-disabled': !carSel.model}">
+              <span ng-if="!carSel.mod" class="cst-ph">{{carSel.model ? 'Любая' : '—'}}</span>
+              <span ng-if="carSel.mod" class="cst-val">{{carSel.mod.name}}</span>
+              <i class="fas fa-chevron-down cst-arrow" ng-class="{rotated: openDropdown==='csel-mod'}"></i>
+            </div>
+            <div class="cst-dropdown cst-dropdown-wide" ng-if="openDropdown === 'csel-mod'">
+              <div class="cst-option" ng-repeat="mod in carMods"
+                   ng-class="{selected: carSel.mod && carSel.mod.id === mod.id}"
+                   ng-click="selectCarMod(mod); openDropdown=null">
+                <div style="font-weight:600;font-size:0.84rem">{{mod.name}}</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">
+                  {{mod.year_from}}{{mod.year_to ? '–'+mod.year_to : '–н.в.'}}
+                  <span ng-if="mod.power_hp"> · {{mod.power_hp}} л.с.</span>
+                </div>
+              </div>
+              <div class="cst-empty" ng-if="carMods.length === 0">Нет модификаций</div>
+            </div>
+          </div>
+
+          <div class="cat-car-field">
+            <div class="cat-car-label">Год</div>
+            <div class="cst-box" ng-click="carSel.model && carYears.length && toggleDropdown('csel-year', $event)"
+                 ng-class="{active: openDropdown==='csel-year', filled: carSel.year, 'cst-disabled': !carSel.model}">
+              <span ng-if="!carSel.year" class="cst-ph">{{carSel.model ? 'Любой' : '—'}}</span>
+              <span ng-if="carSel.year" class="cst-val">{{carSel.year}}</span>
+              <i class="fas fa-chevron-down cst-arrow" ng-class="{rotated: openDropdown==='csel-year'}"></i>
+            </div>
+            <div class="cst-dropdown" ng-if="openDropdown === 'csel-year'" style="max-height:200px">
+              <div class="cst-option" ng-repeat="y in carYears"
+                   ng-class="{selected: carSel.year === y}"
+                   ng-click="selectCarYear(y); openDropdown=null">{{y}}</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="cat-car-actions">
+          <button class="cat-car-apply" ng-click="applyFilters()" ng-disabled="!carSel.brand">
+            <i class="fas fa-search"></i>Найти
+          </button>
+          <button class="cat-car-reset" ng-if="carSel.brand" ng-click="resetCarFilter()" title="Сбросить">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Layout ───────────────────────────────────────────────────────── -->
+  <div class="container cat-layout">
+    <div class="cat-layout-inner">
+
+      <!-- ══ SIDEBAR ══════════════════════════════════════════════════════ -->
+      <aside class="cat-sidebar">
+
+        <div class="cat-sidebar-hd">
+          <span><i class="fas fa-sliders-h"></i>Фильтры</span>
+          <button class="cat-sidebar-reset" ng-click="clearFilters()" ng-if="hasActiveFilters()">
+            Сбросить все
+          </button>
+        </div>
+
+        <!-- Поиск -->
+        <div class="cat-filter-block">
+          <div class="cat-filter-label">Поиск</div>
+          <div class="cat-search-wrap">
+            <i class="fas fa-search cat-search-ico"></i>
+            <input class="cat-search-input" type="text" ng-model="filters.search"
+                   placeholder="Название, SKU, артикул..."
+                   ng-change="applyFilters()" ng-model-options="{debounce:400}" />
+            <button class="cat-search-clear" ng-if="filters.search" ng-click="filters.search=''; applyFilters()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="cat-filter-tags" ng-if="filters.search">
+            <span class="cat-ftag">
+              {{filters.search | limitTo:18}}{{filters.search.length>18?'…':''}}
+              <button ng-click="filters.search=''; applyFilters()"><i class="fas fa-times"></i></button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Тип запчасти -->
+        <div class="cat-filter-block">
+          <div class="cat-filter-label">
+            Тип запчасти
+            <span class="cat-filter-badge" ng-if="filters.categories.length">{{filters.categories.length}}</span>
+          </div>
+          <div class="multi-select-wrapper" ng-click="$event.stopPropagation()">
+            <div class="multi-select-box" ng-click="toggleDropdown('cat', $event)"
+                 ng-class="{active: openDropdown==='cat'}">
+              <span class="ms-placeholder">Выбрать тип...</span>
+              <i class="fas fa-chevron-down ms-arrow" ng-class="{rotated: openDropdown==='cat'}"></i>
+            </div>
+            <div class="multi-select-dropdown" ng-if="openDropdown === 'cat'">
+              <div class="ms-search-wrap">
+                <input class="ms-search" type="text" ng-model="catSearch"
+                       placeholder="Поиск..." ng-click="$event.stopPropagation()" />
+              </div>
+              <div class="ms-option" ng-repeat="c in categories | filter:{name: catSearch}"
+                   ng-class="{selected: isSelected(filters.categories, c.id)}"
+                   ng-click="toggleItem(filters.categories, c.id)">
+                <span class="ms-check" ng-class="{checked: isSelected(filters.categories, c.id)}">
+                  <i class="fas fa-check" ng-if="isSelected(filters.categories, c.id)"></i>
+                </span>
+                {{c.name}}
+              </div>
+            </div>
+          </div>
+          <div class="cat-filter-tags" ng-if="filters.categories.length">
+            <span class="cat-ftag" ng-repeat="id in filters.categories">
+              {{getLabel(categories, id, 'name') | limitTo:16}}
+              <button ng-click="removeItem(filters.categories, id, $event)"><i class="fas fa-times"></i></button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Производитель -->
+        <div class="cat-filter-block">
+          <div class="cat-filter-label">
+            Производитель
+            <span class="cat-filter-badge" ng-if="filters.brands.length">{{filters.brands.length}}</span>
+          </div>
+          <div class="multi-select-wrapper" ng-click="$event.stopPropagation()">
+            <div class="multi-select-box" ng-click="toggleDropdown('brand', $event)"
+                 ng-class="{active: openDropdown==='brand'}">
+              <span class="ms-placeholder">Выбрать производителя...</span>
+              <i class="fas fa-chevron-down ms-arrow" ng-class="{rotated: openDropdown==='brand'}"></i>
+            </div>
+            <div class="multi-select-dropdown" ng-if="openDropdown === 'brand'">
+              <div class="ms-option" ng-repeat="b in brands"
+                   ng-class="{selected: isSelected(filters.brands, b.id)}"
+                   ng-click="toggleItem(filters.brands, b.id)">
+                <span class="ms-check" ng-class="{checked: isSelected(filters.brands, b.id)}">
+                  <i class="fas fa-check" ng-if="isSelected(filters.brands, b.id)"></i>
+                </span>
+                {{b.name}}
+              </div>
+            </div>
+          </div>
+          <div class="cat-filter-tags" ng-if="filters.brands.length">
+            <span class="cat-ftag" ng-repeat="id in filters.brands">
+              {{getLabel(brands, id, 'name') | limitTo:16}}
+              <button ng-click="removeItem(filters.brands, id, $event)"><i class="fas fa-times"></i></button>
+            </span>
+          </div>
+        </div>
+
+        <!-- Цена -->
+        <div class="cat-filter-block">
+          <div class="cat-filter-label">Цена, ₸</div>
+          <div class="cat-price-row">
+            <input class="cat-price-input" type="number" ng-model="filters.min_price" placeholder="От" min="0" />
+            <span class="cat-price-sep">—</span>
+            <input class="cat-price-input" type="number" ng-model="filters.max_price" placeholder="До" min="0" />
+          </div>
+          <button class="cat-price-apply" ng-click="applyFilters()">Применить</button>
+          <div class="cat-filter-tags" ng-if="filters.min_price || filters.max_price">
+            <span class="cat-ftag">
+              {{filters.min_price || '0'}} — {{filters.max_price || '∞'}} ₸
+              <button ng-click="filters.min_price=''; filters.max_price=''; applyFilters()"><i class="fas fa-times"></i></button>
+            </span>
+          </div>
+        </div>
+
+        <!-- В наличии -->
+        <div class="cat-filter-block cat-filter-block--last">
+          <label class="cat-toggle-row">
+            <div class="cat-toggle" ng-class="{on: filters.in_stock}"
+                 ng-click="filters.in_stock = !filters.in_stock; applyFilters()">
+              <div class="cat-toggle-thumb"></div>
+            </div>
+            <span>Только в наличии</span>
+          </label>
+        </div>
+
+        <!-- Trust -->
+        <div class="cat-trust">
+          <div class="cat-trust-item"><i class="fas fa-shield-alt"></i>Гарантия OEM</div>
+          <div class="cat-trust-item"><i class="fas fa-truck"></i>Доставка 1–3 дня</div>
+          <div class="cat-trust-item"><i class="fas fa-undo"></i>Возврат 14 дней</div>
+        </div>
+
+      </aside>
+
+      <!-- ══ MAIN ══════════════════════════════════════════════════════════ -->
+      <main class="cat-main">
+
+        <!-- Toolbar -->
+        <div class="cat-toolbar">
+          <div class="cat-toolbar-left">
+            <span class="cat-total">
+              <strong>{{total}}</strong> {{getWord(total,'товар','товара','товаров')}}
+            </span>
+            <span class="cat-car-chip" ng-if="carSel.brand">
+              <i class="fas fa-car"></i>
+              {{carSel.brand.name}}{{carSel.model ? ' · '+carSel.model.name : ''}}
+              <button ng-click="resetCarFilter()"><i class="fas fa-times"></i></button>
+            </span>
+          </div>
+          <div class="cat-toolbar-right">
+            <div class="cat-view-toggle">
+              <button ng-class="{active: viewMode==='grid'}" ng-click="viewMode='grid'" title="Сетка">
+                <i class="fas fa-th-large"></i>
+              </button>
+              <button ng-class="{active: viewMode==='list'}" ng-click="viewMode='list'" title="Список">
+                <i class="fas fa-list"></i>
+              </button>
+            </div>
+            <select class="cat-sort-select" ng-model="filters.sort" ng-change="applyFilters()"
+                    ng-options="o.value as o.label for o in sortOptions"></select>
+          </div>
+        </div>
+
+        <!-- Skeleton -->
+        <div class="cat-grid" ng-if="loading">
+          <div class="cat-skeleton" ng-repeat="n in [1,2,3,4,5,6,7,8,9]">
+            <div class="cat-sk-img pulse"></div>
+            <div class="cat-sk-body">
+              <div class="cat-sk-line pulse" style="width:45%"></div>
+              <div class="cat-sk-line pulse" style="width:85%;height:15px;margin-top:8px"></div>
+              <div class="cat-sk-line pulse" style="width:35%;margin-top:6px"></div>
+              <div class="cat-sk-line pulse" style="width:50%;height:20px;margin-top:14px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty -->
+        <div class="cat-empty" ng-if="!loading && products.length === 0">
+          <i class="fas fa-box-open"></i>
+          <h3>Ничего не найдено</h3>
+          <p>Попробуйте изменить параметры фильтра</p>
+          <button class="cat-empty-btn" ng-click="clearFilters()">
+            <i class="fas fa-redo me-2"></i>Сбросить фильтры
+          </button>
+        </div>
+
+        <!-- Grid view -->
+        <div class="cat-grid" ng-if="!loading && products.length > 0 && viewMode==='grid'">
+          <div class="cat-card" ng-repeat="product in products" ui-sref="product({slug: product.slug})">
+            <div class="cat-card-badges">
+              <span class="cat-badge-hit" ng-if="$index < 3">ХИТ</span>
+              <span class="cat-badge-low" ng-if="product.stock_quantity > 0 && product.stock_quantity <= 5">
+                Осталось {{product.stock_quantity}}
+              </span>
+            </div>
+            <div class="cat-card-img">
+              <img ng-src="{{getProductImage(product)}}" alt="{{product.name}}" loading="lazy" />
+            </div>
+            <div class="cat-card-body">
+              <div class="cat-card-brand">{{product.brand.name}}</div>
+              <div class="cat-card-name">{{product.name}}</div>
+              <div class="cat-card-sku">Арт: {{product.sku}}</div>
+              <div class="cat-card-footer">
+                <div class="cat-card-price-row">
+                  <span class="cat-card-price">{{product.price | number:0}} ₸</span>
+                  <span class="cat-card-stock-in" ng-if="product.stock_quantity > 0">
+                    <i class="fas fa-circle"></i>В наличии
+                  </span>
+                  <span class="cat-card-stock-out" ng-if="product.stock_quantity === 0">Нет</span>
+                </div>
+                <div class="cat-card-actions" ng-if="product.stock_quantity > 0"
+                     ng-click="$event.stopPropagation(); $event.preventDefault()">
+                  <div class="cat-qty">
+                    <button class="cat-qty-btn" ng-click="changeQty(product, -1)"><i class="fas fa-minus"></i></button>
+                    <input class="cat-qty-input" type="number" ng-model="quantities[product.id]"
+                           min="1" max="1000" ng-change="validateQty(product)" />
+                    <button class="cat-qty-btn" ng-click="changeQty(product, 1)"><i class="fas fa-plus"></i></button>
+                  </div>
+                  <button class="cat-cart-btn" ng-click="addToCart($event, product)">
+                    <i class="fas fa-cart-plus"></i>В корзину
+                  </button>
+                </div>
+                <button class="cat-cart-btn cat-cart-btn--disabled" ng-if="product.stock_quantity === 0" disabled>
+                  Нет в наличии
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- List view -->
+        <div class="cat-list" ng-if="!loading && products.length > 0 && viewMode==='list'">
+          <div class="cat-list-item" ng-repeat="product in products" ui-sref="product({slug: product.slug})">
+            <div class="cat-list-img">
+              <img ng-src="{{getProductImage(product)}}" alt="{{product.name}}" loading="lazy" />
+            </div>
+            <div class="cat-list-info">
+              <div class="cat-card-brand">{{product.brand.name}}</div>
+              <div class="cat-list-name">{{product.name}}</div>
+              <div class="cat-card-sku">Арт: {{product.sku}} · {{product.category.name}}</div>
+            </div>
+            <div class="cat-list-right">
+              <span class="cat-card-stock-in" ng-if="product.stock_quantity > 0">
+                <i class="fas fa-check-circle"></i>В наличии
+              </span>
+              <span class="cat-card-stock-out" ng-if="product.stock_quantity === 0">Нет в наличии</span>
+              <div class="cat-list-price">{{product.price | number:0}} ₸</div>
+              <div class="cat-card-actions" ng-if="product.stock_quantity > 0"
+                   ng-click="$event.stopPropagation(); $event.preventDefault()">
+                <div class="cat-qty">
+                  <button class="cat-qty-btn" ng-click="changeQty(product, -1)"><i class="fas fa-minus"></i></button>
+                  <input class="cat-qty-input" type="number" ng-model="quantities[product.id]"
+                         min="1" max="1000" ng-change="validateQty(product)" />
+                  <button class="cat-qty-btn" ng-click="changeQty(product, 1)"><i class="fas fa-plus"></i></button>
+                </div>
+                <button class="cat-cart-btn" ng-click="addToCart($event, product)">
+                  <i class="fas fa-cart-plus"></i>В корзину
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toast -->
+        <div class="catalog-toast" ng-class="{show: cartToast.show}">
+          <i class="fas fa-check-circle"></i>
+          <span>{{cartToast.message}}</span>
+          <a ui-sref="cart" class="catalog-toast-link">В корзину →</a>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="cat-pagination" ng-if="totalPages > 1 && !loading">
+          <button class="cat-pag-btn" ng-click="goPage(1)" ng-disabled="currentPage===1">
+            <i class="fas fa-angle-double-left"></i>
+          </button>
+          <button class="cat-pag-btn" ng-click="goPage(currentPage-1)" ng-disabled="currentPage===1">
+            <i class="fas fa-angle-left"></i>
+          </button>
+          <button class="cat-pag-num" ng-repeat="p in getPages()"
+                  ng-class="{active: p===currentPage}" ng-click="goPage(p)">{{p}}</button>
+          <button class="cat-pag-btn" ng-click="goPage(currentPage+1)" ng-disabled="currentPage===totalPages">
+            <i class="fas fa-angle-right"></i>
+          </button>
+          <button class="cat-pag-btn" ng-click="goPage(totalPages)" ng-disabled="currentPage===totalPages">
+            <i class="fas fa-angle-double-right"></i>
+          </button>
+          <span class="cat-pag-info">{{currentPage}} / {{totalPages}}</span>
+        </nav>
+
+      </main>
+    </div>
+  </div>
+</div>

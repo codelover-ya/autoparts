@@ -1,0 +1,459 @@
+<div class="admin-products-page">
+
+  <!-- ═══ MODAL FORM ═══════════════════════════════════════════════════════ -->
+  <div class="apf-overlay" ng-if="showForm" ng-click="closeForm()">
+    <div class="apf-modal" ng-click="$event.stopPropagation()">
+
+      <!-- Header -->
+      <div class="apf-header">
+        <h3>{{editId ? 'Редактировать товар' : 'Новый товар'}}</h3>
+        <button class="apf-close" ng-click="closeForm()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="apf-tabs">
+        <button class="apf-tab" ng-class="{active: formTab==='basic'}"   ng-click="formTab='basic'">
+          <i class="fas fa-box me-1"></i>Основное
+        </button>
+        <button class="apf-tab" ng-class="{active: formTab==='compat'}"  ng-click="formTab='compat'" ng-disabled="!editId">
+          <i class="fas fa-car me-1"></i>Авто
+          <span class="apf-tab-badge" ng-if="compatRows.length">{{compatRows.length}}</span>
+        </button>
+        <button class="apf-tab" ng-class="{active: formTab==='images'}"  ng-click="formTab='images'" ng-disabled="!editId">
+          <i class="fas fa-image me-1"></i>Фото
+          <span class="apf-tab-badge" ng-if="imageRows.length">{{imageRows.length}}</span>
+        </button>
+      </div>
+
+      <div class="apf-body">
+
+        <!-- Error -->
+        <div class="apf-error" ng-if="formError">
+          <i class="fas fa-exclamation-circle me-2"></i>{{formError}}
+        </div>
+
+        <!-- ── TAB: ОСНОВНОЕ ─────────────────────────────────────────────── -->
+        <div ng-if="formTab === 'basic'">
+          <div class="apf-grid">
+
+            <div class="apf-field apf-col-full">
+              <label class="apf-label">Название *</label>
+              <input class="apf-input" type="text" ng-model="form.name" placeholder="Например: Амортизатор передний Toyota Camry" />
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-label">SKU (артикул) *</label>
+              <input class="apf-input" type="text" ng-model="form.sku" placeholder="AMO-T-CAM-F01" />
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-label">Артикул производителя</label>
+              <input class="apf-input" type="text" ng-model="form.article_number" placeholder="48509-06140" />
+            </div>
+
+            <div class="apf-field apf-col-full">
+              <label class="apf-label">VIN / OEM код</label>
+              <input class="apf-input" type="text" ng-model="form.vin_code"
+                     placeholder="Через запятую: 48509-06140, 48509-06141, 48509-33130" />
+              <span class="apf-hint">Можно указать несколько OEM кодов через запятую</span>
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-label">Тип запчасти</label>
+              <select class="apf-input" ng-model="form.category_id"
+                      ng-options="c.id as c.name for c in categories">
+                <option value="">— выбрать —</option>
+              </select>
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-label">Производитель</label>
+              <select class="apf-input" ng-model="form.brand_id"
+                      ng-options="b.id as b.name for b in brands">
+                <option value="">— выбрать —</option>
+              </select>
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-label">Цена *</label>
+              <div class="apf-input-group">
+                <input class="apf-input" type="number" ng-model="form.price" placeholder="0" min="0" step="0.01" />
+                <span class="apf-input-addon">₸</span>
+              </div>
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-label">Остаток (шт.)</label>
+              <input class="apf-input" type="number" ng-model="form.stock_quantity" min="0" placeholder="0" />
+            </div>
+
+            <div class="apf-field apf-col-full">
+              <label class="apf-label">Краткое описание</label>
+              <input class="apf-input" type="text" ng-model="form.short_description"
+                     placeholder="Краткое описание товара" />
+            </div>
+
+            <div class="apf-field apf-col-full">
+              <label class="apf-label">Полное описание</label>
+              <textarea class="apf-input apf-textarea" ng-model="form.full_description"
+                        placeholder="Подробное описание, характеристики..."></textarea>
+            </div>
+
+            <div class="apf-field">
+              <label class="apf-toggle-label">
+                <div class="apf-toggle" ng-class="{on: form.is_active}"
+                     ng-click="form.is_active = !form.is_active">
+                  <div class="apf-toggle-thumb"></div>
+                </div>
+                Активен (отображается в каталоге)
+              </label>
+            </div>
+
+          </div>
+
+          <div class="apf-footer">
+            <button class="apf-btn-secondary" ng-click="closeForm()">Отмена</button>
+            <button class="apf-btn-primary" ng-click="save()">
+              <i class="fas fa-save me-2"></i>{{editId ? 'Сохранить' : 'Создать товар'}}
+            </button>
+          </div>
+        </div>
+
+        <!-- ── TAB: СОВМЕСТИМОСТЬ С АВТО ────────────────────────────────── -->
+        <div ng-if="formTab === 'compat'">
+          <p class="apf-tab-hint">
+            Добавьте модели авто, с которыми совместим этот товар.
+            <strong>Один товар можно привязать к нескольким маркам и моделям.</strong>
+          </p>
+
+          <!-- Step-by-step selector -->
+          <div class="compat-steps" ng-click="$event.stopPropagation()">
+
+            <!-- STEP 1: Марка -->
+            <div class="compat-step">
+              <div class="compat-step-label">1. Марка</div>
+              <div class="compat-sel-wrap">
+                <div class="compat-sel-box" ng-click="toggleCompatDrop('brand')"
+                     ng-class="{active: compatDrop==='brand', filled: csel.brand}">
+                  <i class="fas fa-car compat-sel-ico"></i>
+                  <span ng-if="!csel.brand" style="color:var(--text-muted)">Выберите марку</span>
+                  <span ng-if="csel.brand" style="font-weight:600">{{csel.brand.name}}</span>
+                  <i class="fas fa-chevron-down ms-auto" ng-class="{rotated: compatDrop==='brand'}"></i>
+                </div>
+                <div class="compat-sel-drop" ng-if="compatDrop === 'brand'">
+                  <div class="compat-sel-search">
+                    <i class="fas fa-search" style="color:var(--text-muted);font-size:0.8rem"></i>
+                    <input type="text" ng-model="cselSearch.brand" placeholder="Поиск марки..."
+                           ng-click="$event.stopPropagation()" autofocus />
+                  </div>
+                  <div class="compat-sel-list">
+                    <div class="compat-sel-opt" ng-if="modelsLoading">
+                      <span class="spinner-border spinner-border-sm me-2"></span>Загрузка...
+                    </div>
+                    <div class="compat-sel-opt"
+                         ng-repeat="cb in carBrands | filter:{name: cselSearch.brand} | limitTo:50"
+                         ng-class="{selected: csel.brand && csel.brand.id === cb.id}"
+                         ng-click="selectCompatBrand(cb)">
+                      {{cb.name}}
+                    </div>
+                    <div class="compat-sel-empty"
+                         ng-if="!modelsLoading && (carBrands | filter:{name: cselSearch.brand}).length === 0">
+                      Не найдено
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 2: Модель -->
+            <div class="compat-step" ng-class="{disabled: !csel.brand}">
+              <div class="compat-step-label">2. Модель</div>
+              <div class="compat-sel-wrap">
+                <div class="compat-sel-box" ng-click="csel.brand && toggleCompatDrop('model')"
+                     ng-class="{active: compatDrop==='model', filled: csel.model, 'compat-sel-disabled': !csel.brand}">
+                  <i class="fas fa-list compat-sel-ico"></i>
+                  <span ng-if="!csel.model" style="color:var(--text-muted)">{{csel.brand ? 'Выберите модель' : '—'}}</span>
+                  <span ng-if="csel.model" style="font-weight:600">{{csel.model.name}}</span>
+                  <i class="fas fa-chevron-down ms-auto" ng-class="{rotated: compatDrop==='model'}"></i>
+                </div>
+                <div class="compat-sel-drop" ng-if="compatDrop === 'model'">
+                  <div class="compat-sel-search">
+                    <i class="fas fa-search" style="color:var(--text-muted);font-size:0.8rem"></i>
+                    <input type="text" ng-model="cselSearch.model" placeholder="Поиск модели..."
+                           ng-click="$event.stopPropagation()" autofocus />
+                  </div>
+                  <div class="compat-sel-list">
+                    <div class="compat-sel-opt"
+                         ng-repeat="m in cselModels | filter:{name: cselSearch.model} | limitTo:50"
+                         ng-class="{selected: csel.model && csel.model.id === m.id}"
+                         ng-click="selectCompatModel(m)">
+                      <span>{{m.name}}</span>
+                      <span style="font-size:0.75rem;color:var(--text-muted);margin-left:6px">
+                        {{m.year_from}}–{{m.year_to || 'н.в.'}}
+                      </span>
+                    </div>
+                    <div class="compat-sel-empty"
+                         ng-if="cselModels.length === 0 && !cselLoadingModels">
+                      Нет моделей
+                    </div>
+                    <div class="compat-sel-opt" ng-if="cselLoadingModels">
+                      <span class="spinner-border spinner-border-sm me-2"></span>Загрузка...
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3: Модификация -->
+            <div class="compat-step" ng-class="{disabled: !csel.model}">
+              <div class="compat-step-label">3. Модификация <span style="font-weight:400;color:var(--text-muted)">(необязательно)</span></div>
+              <div class="compat-sel-wrap">
+                <div class="compat-sel-box" ng-click="csel.model && toggleCompatDrop('mod')"
+                     ng-class="{active: compatDrop==='mod', filled: csel.mod, 'compat-sel-disabled': !csel.model}">
+                  <i class="fas fa-cog compat-sel-ico"></i>
+                  <span ng-if="!csel.mod" style="color:var(--text-muted)">{{csel.model ? 'Любая модификация' : '—'}}</span>
+                  <span ng-if="csel.mod" style="font-weight:600">{{csel.mod.name}}</span>
+                  <i class="fas fa-chevron-down ms-auto" ng-class="{rotated: compatDrop==='mod'}"></i>
+                </div>
+                <div class="compat-sel-drop compat-sel-drop-wide" ng-if="compatDrop === 'mod'">
+                  <div class="compat-sel-list">
+                    <div class="compat-sel-opt compat-sel-opt-any"
+                         ng-class="{selected: !csel.mod}"
+                         ng-click="csel.mod = null; compatDrop = null">
+                      <i class="fas fa-check me-2" ng-if="!csel.mod"></i>Любая модификация
+                    </div>
+                    <div class="compat-sel-opt"
+                         ng-repeat="mod in cselMods"
+                         ng-class="{selected: csel.mod && csel.mod.id === mod.id}"
+                         ng-click="csel.mod = mod; compatDrop = null">
+                      <div style="font-weight:600;font-size:0.85rem">{{mod.name}}</div>
+                      <div style="font-size:0.72rem;color:var(--text-muted)">
+                        {{mod.year_from}}{{mod.year_to ? '–'+mod.year_to : '–н.в.'}}
+                        <span ng-if="mod.power_hp"> · {{mod.power_hp}} л.с.</span>
+                        <span ng-if="mod.fuel_type"> · {{mod.fuel_type}}</span>
+                      </div>
+                    </div>
+                    <div class="compat-sel-opt" ng-if="cselLoadingMods">
+                      <span class="spinner-border spinner-border-sm me-2"></span>Загрузка...
+                    </div>
+                    <div class="compat-sel-empty" ng-if="!cselLoadingMods && cselMods.length === 0">
+                      Нет модификаций
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add button -->
+            <div class="compat-step-add">
+              <button class="apf-btn-primary" ng-click="addCompatFromSel()"
+                      ng-disabled="!csel.model"
+                      style="width:100%;justify-content:center">
+                <i class="fas fa-plus me-2"></i>Добавить
+              </button>
+            </div>
+
+          </div><!-- /compat-steps -->
+
+          <!-- Grouped by brand -->
+          <div class="compat-empty" ng-if="compatRows.length === 0">
+            <i class="fas fa-car fa-2x mb-2"></i>
+            <p>Совместимость не задана. Выберите марку и модель выше.</p>
+          </div>
+
+          <!-- Group by brand -->
+          <div ng-if="compatRows.length > 0">
+            <div ng-repeat="brand in getCompatBrands()">
+              <div class="compat-brand-header">
+                <i class="fas fa-car me-2" style="color:var(--red)"></i>
+                <strong>{{brand}}</strong>
+                <span class="compat-brand-count">{{getCompatByBrand(brand).length}} мод.</span>
+              </div>
+              <div class="compat-tags">
+                <div class="compat-tag" ng-repeat="row in getCompatByBrand(brand)">
+                  <span class="compat-tag-text">
+                    {{row.car_model_name}}
+                    <span class="compat-tag-years">{{row.year_from}}–{{row.year_to || 'н.в.'}}</span>
+                  </span>
+                  <button class="compat-tag-del" ng-click="removeCompat(row)" title="Удалить">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="apf-footer">
+            <button class="apf-btn-secondary" ng-click="closeForm()">Закрыть</button>
+            <button class="apf-btn-outline" ng-click="formTab='images'">
+              Далее: Фото <i class="fas fa-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── TAB: ФОТОГРАФИИ ───────────────────────────────────────────── -->
+        <div ng-if="formTab === 'images'">
+          <p class="apf-tab-hint">Добавьте URL изображений товара. Первое фото будет основным.</p>
+
+          <!-- Add new image -->
+          <div class="img-add-row">
+            <input class="apf-input" type="text" ng-model="newImageUrl"
+                   placeholder="https://example.com/photo.jpg"
+                   ng-keydown="$event.keyCode===13 && addImage()" />
+            <button class="apf-btn-primary" ng-click="addImage()" ng-disabled="!newImageUrl">
+              <i class="fas fa-plus me-1"></i>Добавить
+            </button>
+          </div>
+
+          <div class="img-empty" ng-if="imageRows.length === 0">
+            <i class="fas fa-image fa-2x mb-2"></i>
+            <p>Нет фотографий. Введите URL выше.</p>
+          </div>
+
+          <div class="img-grid" ng-if="imageRows.length > 0">
+            <div class="img-card" ng-repeat="img in imageRows">
+              <div class="img-card-thumb">
+                <img ng-src="{{img.url}}" alt="" onerror="this.src='https://placehold.co/120x90/f5f5f5/999?text=?'" />
+                <span class="img-primary-badge" ng-if="img.is_primary">Основное</span>
+              </div>
+              <div class="img-card-url">{{img.url | limitTo:50}}{{img.url.length>50?'…':''}}</div>
+              <button class="img-del-btn" ng-click="removeImage(img)">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="apf-footer">
+            <button class="apf-btn-secondary" ng-click="closeForm()">Закрыть</button>
+            <button class="apf-btn-primary" ng-click="closeForm()">
+              <i class="fas fa-check me-2"></i>Готово
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /body -->
+    </div><!-- /modal -->
+  </div><!-- /overlay -->
+
+  <!-- ═══ PRODUCTS LIST ════════════════════════════════════════════════════ -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+      <h4 class="fw-bold mb-0">Товары</h4>
+      <span class="text-muted small">Всего: {{total}}</span>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <div style="position:relative">
+        <i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#aaa;font-size:0.8rem"></i>
+        <input class="form-control form-control-sm" style="padding-left:30px;width:240px"
+               type="text" ng-model="search"
+               ng-change="page=1; load()" ng-model-options="{debounce:400}"
+               placeholder="Поиск по названию, SKU..." />
+      </div>
+      <button class="btn btn-danger btn-sm fw-bold" ng-click="openCreate()">
+        <i class="fas fa-plus me-2"></i>Добавить товар
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 align-middle" style="font-size:0.85rem">
+        <thead class="table-light">
+          <tr>
+            <th style="width:60px">Фото</th>
+            <th>Название / SKU</th>
+            <th>Артикул</th>
+            <th>VIN/OEM</th>
+            <th>Тип</th>
+            <th>Производитель</th>
+            <th class="text-end">Цена</th>
+            <th class="text-center">Склад</th>
+            <th class="text-center">Авто</th>
+            <th class="text-center">Статус</th>
+            <th class="text-end">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-if="loading">
+            <td colspan="11" class="text-center py-4">
+              <div class="spinner-border spinner-border-sm text-danger"></div>
+            </td>
+          </tr>
+          <tr ng-if="!loading && products.length === 0">
+            <td colspan="11" class="text-center py-4 text-muted">Товаров не найдено</td>
+          </tr>
+          <tr ng-repeat="p in products">
+            <td>
+              <img ng-src="{{getImage(p)}}" width="50" height="50"
+                   style="object-fit:contain;border-radius:6px;border:1px solid #f0f0f0;background:#f9f9f9" />
+            </td>
+            <td>
+              <div class="fw-semibold">{{p.name | limitTo:40}}{{p.name.length>40?'…':''}}</div>
+              <div class="text-muted x-small font-monospace">{{p.sku}}</div>
+            </td>
+            <td class="text-muted x-small font-monospace">{{p.article_number || '—'}}</td>
+            <td class="text-muted x-small" style="max-width:120px;word-break:break-all">
+              {{p.vin_code ? (p.vin_code | limitTo:25) + (p.vin_code.length>25?'…':'') : '—'}}
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border" style="font-size:0.7rem">
+                {{p.category ? p.category.name : '—'}}
+              </span>
+            </td>
+            <td class="fw-semibold">{{p.brand ? p.brand.name : '—'}}</td>
+            <td class="text-end fw-bold" style="color:var(--red)">{{p.price | number:0}} ₸</td>
+            <td class="text-center">
+              <span class="badge" ng-class="p.stock_quantity > 5 ? 'bg-success' : p.stock_quantity > 0 ? 'bg-warning text-dark' : 'bg-danger'">
+                {{p.stock_quantity}}
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="badge bg-secondary" style="font-size:0.7rem">
+                {{(p.compatibilities || []).length}}
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="badge" ng-class="p.is_active ? 'bg-success' : 'bg-secondary'">
+                {{p.is_active ? 'Активен' : 'Скрыт'}}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" ng-click="openEdit(p)" title="Редактировать">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-outline-danger" ng-click="deleteProduct(p)" title="Удалить">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="card-footer d-flex justify-content-between align-items-center" ng-if="totalPages > 1">
+      <span class="text-muted small">Стр. {{page}} из {{totalPages}}</span>
+      <div class="d-flex gap-1">
+        <button class="btn btn-sm btn-outline-secondary" ng-click="changePage(1)" ng-disabled="page===1">
+          <i class="fas fa-angle-double-left"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" ng-click="changePage(page-1)" ng-disabled="page===1">
+          <i class="fas fa-angle-left"></i>
+        </button>
+        <button class="btn btn-sm" ng-repeat="pg in getPages()"
+                ng-class="pg===page ? 'btn-danger' : 'btn-outline-secondary'"
+                ng-click="changePage(pg)">{{pg}}</button>
+        <button class="btn btn-sm btn-outline-secondary" ng-click="changePage(page+1)" ng-disabled="page===totalPages">
+          <i class="fas fa-angle-right"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" ng-click="changePage(totalPages)" ng-disabled="page===totalPages">
+          <i class="fas fa-angle-double-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

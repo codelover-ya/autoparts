@@ -1,0 +1,63 @@
+<div class="container py-4">
+  <!-- Хлебные крошки -->
+  <nav class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a ui-sref="home">Каталог</a></li>
+      <li class="breadcrumb-item active">{{carBrand.name}}</li>
+    </ol>
+  </nav>
+  <h1 class="h5 fw-bold mb-1">Купить автозапчасти {{carBrand.name}}</h1>
+  <p class="text-muted mb-4">Выберите модель {{carBrand.name}}.</p>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-danger"></div>
+  </div>
+
+  <div class="text-center py-5" ng-if="!loading && models.length === 0">
+    <i class="fas fa-car fa-3x text-muted mb-3"></i>
+    <h5 class="text-muted">Моделей не найдено</h5>
+    <a ui-sref="home" class="btn btn-outline-primary mt-2">На главную</a>
+  </div>
+
+  <div class="row g-0 border rounded overflow-hidden" ng-if="!loading && models.length > 0">
+    <!-- Левый список моделей -->
+    <div class="col-md-3 border-end bg-danger" style="min-height:500px">
+      <ul class="list-unstyled mb-0">
+        <li ng-repeat="model in models">
+          <button class="car-model-item w-100 text-start text-white border-0 border-bottom border-danger-subtle px-3 py-2"
+                  ng-class="{'active-model': selectedModel && selectedModel.id === model.id}"
+                  ng-click="selectModel(model)">
+            {{model.name | uppercase}}
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Правая часть — карточки -->
+    <div class="col-md-9 p-4 bg-white">
+      <div ng-if="selectedModel">
+        <h5 class="fw-bold mb-4">{{selectedModel.name}}</h5>
+        <div class="row g-3">
+          <!-- Карточка модели -->
+          <div class="col-6 col-md-4 col-lg-3" ng-if="true">
+            <div class="model-card" ng-click="goToModifications(selectedModel)">
+              <div class="model-card-img">
+                <img src="https://placehold.co/280x160/f5f5f5/666?text={{carBrand.name}}"
+                     class="img-fluid" alt="{{selectedModel.name}}" />
+              </div>
+              <div class="model-card-info">
+                <div class="fw-bold small">{{selectedModel.name}}</div>
+                <div class="text-muted x-small">{{getYears(selectedModel)}}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4">
+          <button class="btn btn-danger fw-bold" ng-click="goToModifications(selectedModel)">
+            <i class="fas fa-list me-2"></i>Выбрать модификацию {{selectedModel.name}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

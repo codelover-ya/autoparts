@@ -1,0 +1,157 @@
+<!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+<div class="hp-hero">
+  <div class="container">
+    <div class="hp-hero-inner">
+      <div class="hp-hero-text">
+        <h1 class="hp-hero-title">Оригинальные запчасти<br>для автомобилей</h1>
+        <p class="hp-hero-sub">Более {{totalProducts || '1 000'}} товаров в наличии · Доставка 1–3 дня · Гарантия качества</p>
+        <div class="hp-hero-links">
+          <a ui-sref="car-selector" class="hp-hero-link">
+            <i class="fas fa-car me-1"></i>Подбор по авто
+          </a>
+          <a ui-sref="catalog" class="hp-hero-link">
+            <i class="fas fa-th me-1"></i>Весь каталог
+          </a>
+        </div>
+      </div>
+      <div class="hp-hero-stats">
+        <div class="hp-stat">
+          <div class="hp-stat-num">{{totalProducts || '1 000'}}+</div>
+          <div class="hp-stat-label">товаров</div>
+        </div>
+        <div class="hp-stat">
+          <div class="hp-stat-num">75+</div>
+          <div class="hp-stat-label">марок авто</div>
+        </div>
+        <div class="hp-stat">
+          <div class="hp-stat-num">1–3</div>
+          <div class="hp-stat-label">дня доставка</div>
+        </div>
+        <div class="hp-stat">
+          <div class="hp-stat-num">24/7</div>
+          <div class="hp-stat-label">поддержка</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════════════════ -->
+<div class="hp-body">
+  <div class="container">
+
+    <!-- ПРОИЗВОДИТЕЛИ -->
+    <section class="hp-section">
+      <div class="hp-section-hd">
+        <h2 class="hp-section-title">Производители</h2>
+        <a ui-sref="catalog" class="hp-section-link">Все бренды <i class="fas fa-arrow-right ms-1"></i></a>
+      </div>
+      <div class="text-center py-3" ng-if="loadingPartBrands">
+        <div class="spinner-border spinner-border-sm text-danger"></div>
+      </div>
+      <div class="hp-brands-grid" ng-if="!loadingPartBrands">
+        <div class="hp-brand-card" ng-repeat="brand in partBrands" ng-click="goToBrandCatalog(brand)">
+          <div class="hp-brand-img" ng-if="brand.logo_url">
+            <img ng-src="{{brand.logo_url}}" alt="{{brand.name}}" />
+          </div>
+          <div class="hp-brand-letter" ng-if="!brand.logo_url">{{brand.name.charAt(0)}}</div>
+          <span class="hp-brand-name">{{brand.name}}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПОДБОР ПО МАРКЕ -->
+    <section class="hp-section">
+      <div class="hp-section-hd">
+        <h2 class="hp-section-title">Подбор по марке автомобиля</h2>
+        <a ui-sref="car-selector" class="hp-section-link">Все марки <i class="fas fa-arrow-right ms-1"></i></a>
+      </div>
+      <div class="text-center py-3" ng-if="loadingBrands">
+        <div class="spinner-border spinner-border-sm text-danger"></div>
+      </div>
+      <div ng-if="!loadingBrands && brandGroups.length === 0" class="hp-empty">
+        Марки не найдены
+      </div>
+      <div ng-if="!loadingBrands && brandGroups.length > 0">
+        <!-- Алфавитные кнопки -->
+        <div class="hp-alpha-bar">
+          <button class="hp-alpha-btn" ng-repeat="group in brandGroups"
+                  ng-click="scrollToLetter(group.letter)">{{group.letter}}</button>
+        </div>
+        <!-- Список по буквам -->
+        <div class="hp-car-brands-wrap">
+          <div class="hp-car-brand-group" ng-repeat="group in brandGroups" id="brand-{{group.letter}}">
+            <div class="hp-car-brand-letter">{{group.letter}}</div>
+            <div class="hp-car-brand-list">
+              <a class="hp-car-brand-link" ng-repeat="brand in group.brands" ng-click="goToBrand(brand)">
+                {{brand.name}}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПОПУЛЯРНЫЕ ТОВАРЫ -->
+    <section class="hp-section">
+      <div class="hp-section-hd">
+        <h2 class="hp-section-title">Популярные запчасти</h2>
+        <a ui-sref="catalog" class="hp-section-link">Смотреть все <i class="fas fa-arrow-right ms-1"></i></a>
+      </div>
+      <div class="text-center py-4" ng-if="loading">
+        <div class="spinner-border text-danger"></div>
+      </div>
+      <div class="hp-products-grid" ng-if="!loading">
+        <div class="hp-prod-card" ng-repeat="product in featuredProducts"
+             ui-sref="product({slug: product.slug})">
+          <div class="hp-prod-img">
+            <img ng-src="{{getProductImage(product)}}" alt="{{product.name}}" loading="lazy" />
+          </div>
+          <div class="hp-prod-body">
+            <div class="hp-prod-brand">{{product.brand.name}}</div>
+            <div class="hp-prod-name">{{product.name}}</div>
+            <div class="hp-prod-sku">{{product.sku}}</div>
+            <div class="hp-prod-footer">
+              <span class="hp-prod-price">{{product.price | number:0}} ₸</span>
+              <span class="hp-prod-stock in" ng-if="product.stock_quantity > 0">В наличии</span>
+              <span class="hp-prod-stock out" ng-if="product.stock_quantity === 0">Нет</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ПРЕИМУЩЕСТВА -->
+    <section class="hp-section hp-features">
+      <div class="hp-feature">
+        <div class="hp-feature-ico"><i class="fas fa-shield-alt"></i></div>
+        <div class="hp-feature-text">
+          <strong>Гарантия качества</strong>
+          <span>Только оригинальные запчасти OEM</span>
+        </div>
+      </div>
+      <div class="hp-feature">
+        <div class="hp-feature-ico"><i class="fas fa-truck"></i></div>
+        <div class="hp-feature-text">
+          <strong>Быстрая доставка</strong>
+          <span>1–3 рабочих дня по всему Казахстану</span>
+        </div>
+      </div>
+      <div class="hp-feature">
+        <div class="hp-feature-ico"><i class="fas fa-undo"></i></div>
+        <div class="hp-feature-text">
+          <strong>Возврат 14 дней</strong>
+          <span>Без вопросов, если не подошло</span>
+        </div>
+      </div>
+      <div class="hp-feature">
+        <div class="hp-feature-ico"><i class="fas fa-headset"></i></div>
+        <div class="hp-feature-text">
+          <strong>Поддержка 24/7</strong>
+          <span>Эксперты помогут с подбором</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

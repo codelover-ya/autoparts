@@ -1,0 +1,78 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Пользователи</h4>
+    <small class="text-muted">Всего: {{total}}</small>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body py-2">
+      <div class="input-group">
+        <span class="input-group-text"><i class="fas fa-search text-muted"></i></span>
+        <input class="form-control" type="text" ng-model="search"
+               placeholder="Поиск по email или имени..."
+               ng-change="page=1; load()" ng-model-options="{debounce:400}" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="text-center py-5" ng-if="loading">
+        <div class="spinner-border text-primary"></div>
+      </div>
+      <div class="table-responsive" ng-if="!loading && users.length > 0">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Email</th>
+              <th>Имя</th>
+              <th>Роли</th>
+              <th class="text-center">Статус</th>
+              <th>Дата регистрации</th>
+              <th class="text-end">Действия</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr ng-repeat="u in users">
+              <td class="text-muted small">{{u.id}}</td>
+              <td class="fw-semibold small">{{u.email}}</td>
+              <td class="small">{{u.first_name}} {{u.last_name}}</td>
+              <td>
+                <span class="badge bg-info text-dark me-1" ng-repeat="r in u.roles">{{roleLabel(r.name)}}</span>
+              </td>
+              <td class="text-center">
+                <span class="badge" ng-class="u.is_active ? 'bg-success' : 'bg-danger'">
+                  {{u.is_active ? 'Активен' : 'Заблокирован'}}
+                </span>
+              </td>
+              <td class="text-muted small">{{u.created_at | date:'dd.MM.yyyy'}}</td>
+              <td class="text-end">
+                <button class="btn btn-sm"
+                        ng-class="u.is_active ? 'btn-outline-danger' : 'btn-outline-success'"
+                        ng-click="toggleStatus(u)">
+                  {{u.is_active ? 'Заблокировать' : 'Разблокировать'}}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-center py-4 text-muted" ng-if="!loading && users.length === 0">
+        Пользователи не найдены
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center" ng-if="totalPages > 1">
+      <small class="text-muted">Всего: {{total}}</small>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" ng-class="{disabled: page===1}">
+          <a class="page-link" ng-click="goPage(page-1)"><i class="fas fa-chevron-left"></i></a>
+        </li>
+        <li class="page-item active"><a class="page-link">{{page}} / {{totalPages}}</a></li>
+        <li class="page-item" ng-class="{disabled: page===totalPages}">
+          <a class="page-link" ng-click="goPage(page+1)"><i class="fas fa-chevron-right"></i></a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

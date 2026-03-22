@@ -1,0 +1,381 @@
+<div>
+  <h4 class="fw-bold mb-4">Марки, модели и модификации автомобилей</h4>
+  <div class="row g-3">
+
+    <!-- Колонка 1: Марки -->
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center fw-bold bg-danger text-white">
+          <span><i class="fas fa-car me-2"></i>Марки ({{carBrands.length}})</span>
+          <button class="btn btn-sm btn-light text-danger fw-bold" ng-click="openBrandForm()">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+
+        <!-- Форма марки -->
+        <div class="card-body border-bottom bg-light p-2" ng-if="showBrandForm">
+          <div class="mb-2">
+            <input class="form-control form-control-sm" ng-model="brandForm.name"
+                   placeholder="Название (напр. TOYOTA) *" autofocus />
+          </div>
+          <!-- Фото марки (URL) -->
+          <div class="mb-2">
+            <div class="car-url-photo-wrap">
+              <i class="fas fa-image car-url-photo-ico"></i>
+              <input class="form-control form-control-sm" type="text"
+                     ng-model="brandForm.logo_url"
+                     placeholder="URL фото (https://...)" />
+              <button class="car-url-photo-clear" ng-if="brandForm.logo_url"
+                      ng-click="brandForm.logo_url=''" title="Очистить">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="car-url-photo-preview" ng-if="brandForm.logo_url">
+              <img ng-src="{{brandForm.logo_url}}" alt="preview"
+                   onerror="this.style.display='none'" />
+            </div>
+          </div>
+          <div class="d-flex gap-1">
+            <button class="btn btn-sm btn-success flex-grow-1" ng-click="saveBrand()">
+              <i class="fas fa-save me-1"></i>{{editBrandId ? 'Сохранить' : 'Добавить'}}
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" ng-click="cancelBrandForm()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Список марок -->
+        <div class="card-body p-0" style="max-height:520px;overflow-y:auto">
+          <div class="text-center py-4 text-muted small" ng-if="carBrands.length === 0">
+            Марки не добавлены
+          </div>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item list-group-item-action px-3 py-2 d-flex justify-content-between align-items-center"
+                ng-repeat="cb in carBrands"
+                ng-class="{'active': selectedBrand && selectedBrand.id === cb.id}"
+                ng-click="selectBrand(cb)">
+              <span class="fw-semibold small">{{cb.name}}</span>
+              <div class="d-flex align-items-center gap-1">
+                <span class="badge badge-sm"
+                      ng-class="selectedBrand && selectedBrand.id === cb.id ? 'bg-light text-dark' : 'bg-secondary'">
+                  {{modelCounts[cb.id] || 0}}
+                </span>
+                <button class="btn btn-xs p-0 px-1"
+                        ng-class="selectedBrand && selectedBrand.id === cb.id ? 'btn-outline-light' : 'btn-outline-secondary'"
+                        ng-click="$event.stopPropagation(); editBrand(cb)" title="Редактировать">
+                  <i class="fas fa-edit" style="font-size:10px"></i>
+                </button>
+                <button class="btn btn-xs p-0 px-1"
+                        ng-class="selectedBrand && selectedBrand.id === cb.id ? 'btn-outline-light' : 'btn-outline-danger'"
+                        ng-click="$event.stopPropagation(); deleteBrand(cb)" title="Удалить">
+                  <i class="fas fa-trash" style="font-size:10px"></i>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Колонка 2: Модели -->
+    <div class="col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center fw-bold"
+             ng-class="selectedBrand ? 'bg-primary text-white' : 'bg-light'">
+          <span ng-if="!selectedBrand" class="text-muted small">← Выберите марку</span>
+          <span ng-if="selectedBrand"><i class="fas fa-list me-2"></i>Модели {{selectedBrand.name}}</span>
+          <button class="btn btn-sm btn-light text-primary fw-bold"
+                  ng-click="openModelForm()" ng-if="selectedBrand">
+            <i class="fas fa-plus"></i>
+          </button>
+        </div>
+
+        <!-- Форма модели -->
+        <div class="card-body border-bottom bg-light p-2" ng-if="showModelForm && selectedBrand">
+          <div class="mb-2">
+            <input class="form-control form-control-sm mb-1" ng-model="modelForm.name"
+                   placeholder="Название модели *" autofocus />
+            <div class="d-flex gap-1">
+              <input type="number" class="form-control form-control-sm" ng-model="modelForm.year_from"
+                     placeholder="Год от" style="width:80px" />
+              <input type="number" class="form-control form-control-sm" ng-model="modelForm.year_to"
+                     placeholder="Год до" style="width:80px" />
+            </div>
+          </div>
+          <!-- Фото модели (URL) -->
+          <div class="mb-2">
+            <div class="car-url-photo-wrap">
+              <i class="fas fa-image car-url-photo-ico"></i>
+              <input class="form-control form-control-sm" type="text"
+                     ng-model="modelForm.logo_url"
+                     placeholder="URL фото (https://...)" />
+              <button class="car-url-photo-clear" ng-if="modelForm.logo_url"
+                      ng-click="modelForm.logo_url=''" title="Очистить">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+            <div class="car-url-photo-preview" ng-if="modelForm.logo_url">
+              <img ng-src="{{modelForm.logo_url}}" alt="preview"
+                   onerror="this.style.display='none'" />
+            </div>
+          </div>
+          <div class="d-flex gap-1">
+            <button class="btn btn-sm btn-success flex-grow-1" ng-click="saveModel()">
+              <i class="fas fa-save me-1"></i>{{editModelId ? 'Сохранить' : 'Добавить'}}
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" ng-click="cancelModelForm()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Список моделей -->
+        <div class="card-body p-0" style="max-height:480px;overflow-y:auto">
+          <div class="text-center py-4 text-muted small" ng-if="!selectedBrand">
+            <i class="fas fa-arrow-left d-block mb-1"></i>Выберите марку
+          </div>
+          <div class="text-center py-3" ng-if="loadingModels">
+            <div class="spinner-border spinner-border-sm text-primary"></div>
+          </div>
+          <div class="text-center py-4 text-muted small"
+               ng-if="selectedBrand && !loadingModels && carModels.length === 0">
+            Моделей нет
+          </div>
+          <ul class="list-group list-group-flush" ng-if="!loadingModels && carModels.length > 0">
+            <li class="list-group-item list-group-item-action px-3 py-2 d-flex justify-content-between align-items-center"
+                ng-repeat="m in carModels"
+                ng-class="{'active': selectedModel && selectedModel.id === m.id}"
+                ng-click="selectModel(m)">
+              <div>
+                <div class="fw-semibold small">{{m.name}}</div>
+                <div class="x-small"
+                     ng-class="selectedModel && selectedModel.id === m.id ? 'text-white-50' : 'text-muted'">
+                  {{m.year_from || '?'}}–{{m.year_to || 'н.в.'}}
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-1">
+                <span class="badge badge-sm"
+                      ng-class="selectedModel && selectedModel.id === m.id ? 'bg-light text-dark' : 'bg-secondary'">
+                  {{modCounts[m.id] || 0}} мод.
+                </span>
+                <button class="btn btn-xs p-0 px-1"
+                        ng-class="selectedModel && selectedModel.id === m.id ? 'btn-outline-light' : 'btn-outline-secondary'"
+                        ng-click="$event.stopPropagation(); editModel(m)">
+                  <i class="fas fa-edit" style="font-size:10px"></i>
+                </button>
+                <button class="btn btn-xs p-0 px-1"
+                        ng-class="selectedModel && selectedModel.id === m.id ? 'btn-outline-light' : 'btn-outline-danger'"
+                        ng-click="$event.stopPropagation(); deleteModel(m)">
+                  <i class="fas fa-trash" style="font-size:10px"></i>
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Колонка 3: Модификации -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header d-flex justify-content-between align-items-center fw-bold"
+             ng-class="selectedModel ? 'bg-success text-white' : 'bg-light'">
+          <span ng-if="!selectedModel" class="text-muted small">← Выберите модель</span>
+          <span ng-if="selectedModel">
+            <i class="fas fa-cog me-2"></i>Модификации — {{selectedModel.name}}
+          </span>
+          <button class="btn btn-sm btn-light text-success fw-bold"
+                  ng-click="openModForm()" ng-if="selectedModel">
+            <i class="fas fa-plus me-1"></i>Добавить
+          </button>
+        </div>
+
+        <!-- Форма модификации -->
+        <div class="card-body border-bottom bg-light p-3" ng-if="showModForm && selectedModel">
+          <h6 class="fw-bold mb-3">
+            {{editModId ? 'Редактировать' : 'Новая'}} модификация — {{selectedModel.name}}
+          </h6>
+          <div class="row g-2">
+            <div class="col-12">
+              <label class="form-label fw-semibold small">Название * <small class="text-muted">(напр. 2.4 (ACV40))</small></label>
+              <input class="form-control form-control-sm" ng-model="modForm.name" placeholder="2.4 ACV40" autofocus />
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small">Год от <small class="text-muted">(напр. 2006/01)</small></label>
+              <div class="admin-year-wrap" ng-click="$event.stopPropagation()">
+                <div class="admin-year-input-row">
+                  <input class="form-control form-control-sm" ng-model="modForm.year_from"
+                         placeholder="2006/01" readonly ng-click="openModYearPicker('year_from', $event)" />
+                  <button class="admin-year-cal-btn" type="button" ng-click="openModYearPicker('year_from', $event)">
+                    <i class="fas fa-calendar-alt"></i>
+                  </button>
+                  <button class="admin-year-clear-btn" type="button" ng-if="modForm.year_from"
+                          ng-click="clearModYear('year_from', $event)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="admin-year-popup" ng-if="modYearPicker.show && modYearPicker.field==='year_from'">
+                  <div class="admin-year-popup-title">
+                    <span ng-if="!modYearPicker.selYear">Выберите год</span>
+                    <span ng-if="modYearPicker.selYear" style="color:var(--red);font-weight:700">{{modYearPicker.selYear}} — выберите месяц</span>
+                  </div>
+                  <div ng-if="!modYearPicker.selYear" class="admin-year-grid">
+                    <button class="admin-year-btn" type="button" ng-repeat="y in yearPickerYears"
+                            ng-click="pickModYear(y)">{{y}}</button>
+                  </div>
+                  <div ng-if="modYearPicker.selYear" class="admin-month-grid">
+                    <button class="admin-month-btn" type="button" ng-repeat="m in yearPickerMonths"
+                            ng-click="pickModMonth(m)">{{m}}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small">Год до <small class="text-muted">(пусто = н.в.)</small></label>
+              <div class="admin-year-wrap" ng-click="$event.stopPropagation()">
+                <div class="admin-year-input-row">
+                  <input class="form-control form-control-sm" ng-model="modForm.year_to"
+                         placeholder="2011/09" readonly ng-click="openModYearPicker('year_to', $event)" />
+                  <button class="admin-year-cal-btn" type="button" ng-click="openModYearPicker('year_to', $event)">
+                    <i class="fas fa-calendar-alt"></i>
+                  </button>
+                  <button class="admin-year-clear-btn" type="button" ng-if="modForm.year_to"
+                          ng-click="clearModYear('year_to', $event)">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+                <div class="admin-year-popup" ng-if="modYearPicker.show && modYearPicker.field==='year_to'">
+                  <div class="admin-year-popup-title">
+                    <span ng-if="!modYearPicker.selYear">Выберите год</span>
+                    <span ng-if="modYearPicker.selYear" style="color:var(--red);font-weight:700">{{modYearPicker.selYear}} — выберите месяц</span>
+                  </div>
+                  <div ng-if="!modYearPicker.selYear" class="admin-year-grid">
+                    <button class="admin-year-btn" type="button" ng-repeat="y in yearPickerYears"
+                            ng-click="pickModYear(y)">{{y}}</button>
+                  </div>
+                  <div ng-if="modYearPicker.selYear" class="admin-month-grid">
+                    <button class="admin-month-btn" type="button" ng-repeat="m in yearPickerMonths"
+                            ng-click="pickModMonth(m)">{{m}}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small">Топливо</label>
+              <select class="form-select form-select-sm" ng-model="modForm.fuel_type">
+                <option value="">— выбрать —</option>
+                <option value="бензин">Бензин</option>
+                <option value="дизель">Дизель</option>
+                <option value="гибрид">Гибрид</option>
+                <option value="электро">Электро</option>
+                <option value="газ">Газ (LPG)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small">Тип кузова</label>
+              <select class="form-select form-select-sm" ng-model="modForm.body_type">
+                <option value="">— выбрать —</option>
+                <option value="седан">Седан</option>
+                <option value="хэтчбек">Хэтчбек</option>
+                <option value="универсал">Универсал</option>
+                <option value="внедорожник">Внедорожник</option>
+                <option value="кроссовер">Кроссовер</option>
+                <option value="купе">Купе</option>
+                <option value="минивэн">Минивэн</option>
+                <option value="пикап">Пикап</option>
+              </select>
+            </div>
+            <div class="col-4">
+              <label class="form-label fw-semibold small">Код двигателя</label>
+              <input class="form-control form-control-sm" ng-model="modForm.engine_code" placeholder="2AZ-FE" />
+            </div>
+            <div class="col-4">
+              <label class="form-label fw-semibold small">Объём см³</label>
+              <input type="number" class="form-control form-control-sm" ng-model="modForm.engine_volume_cc" placeholder="2362" />
+            </div>
+            <div class="col-4">
+              <label class="form-label fw-semibold small">Мощность л.с.</label>
+              <input type="number" class="form-control form-control-sm" ng-model="modForm.power_hp" placeholder="167" />
+            </div>
+            <div class="col-12 d-flex gap-2 mt-1">
+              <button class="btn btn-sm btn-success" ng-click="saveMod()" ng-disabled="!modForm.name">
+                <i class="fas fa-save me-1"></i>{{editModId ? 'Сохранить изменения' : 'Добавить модификацию'}}
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" ng-click="cancelModForm()">Отмена</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Список модификаций -->
+        <div class="card-body p-0">
+          <div class="text-center py-5 text-muted" ng-if="!selectedModel">
+            <i class="fas fa-arrow-left fa-2x mb-2"></i>
+            <p class="small">Выберите модель для управления модификациями</p>
+          </div>
+          <div class="text-center py-3" ng-if="selectedModel && loadingMods">
+            <div class="spinner-border spinner-border-sm text-success"></div>
+          </div>
+          <div class="text-center py-5 text-muted"
+               ng-if="selectedModel && !loadingMods && modifications.length === 0">
+            <i class="fas fa-cog fa-2x mb-2"></i>
+            <p class="small">Модификаций нет</p>
+            <button class="btn btn-sm btn-success" ng-click="openModForm()">
+              <i class="fas fa-plus me-1"></i>Добавить первую
+            </button>
+          </div>
+
+          <div class="table-responsive" ng-if="selectedModel && !loadingMods && modifications.length > 0">
+            <table class="table table-sm table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Модификация</th>
+                  <th class="text-center">Годы</th>
+                  <th class="text-center">Топливо</th>
+                  <th class="text-center">Л.С.</th>
+                  <th class="text-center">Двигатель</th>
+                  <th class="text-end">Действия</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="mod in modifications">
+                  <td class="fw-semibold small">{{mod.name}}</td>
+                  <td class="text-center x-small text-muted">
+                    {{mod.year_from || '—'}}{{mod.year_to ? '–' + mod.year_to : '–н.в.'}}
+                  </td>
+                  <td class="text-center">
+                    <span class="badge"
+                          ng-class="mod.fuel_type === 'бензин' ? 'bg-warning text-dark' :
+                                    mod.fuel_type === 'дизель' ? 'bg-dark' :
+                                    mod.fuel_type === 'гибрид' ? 'bg-success' :
+                                    mod.fuel_type === 'электро' ? 'bg-info' : 'bg-secondary'"
+                          ng-if="mod.fuel_type">
+                      {{mod.fuel_type}}
+                    </span>
+                    <span ng-if="!mod.fuel_type" class="text-muted">—</span>
+                  </td>
+                  <td class="text-center small">{{mod.power_hp || '—'}}</td>
+                  <td class="text-center x-small text-muted">
+                    {{mod.engine_code || '—'}}
+                    <span ng-if="mod.engine_volume_cc" class="d-block">{{mod.engine_volume_cc}} см³</span>
+                  </td>
+                  <td class="text-end">
+                    <div class="btn-group btn-group-sm">
+                      <button class="btn btn-outline-primary" ng-click="editMod(mod)" title="Редактировать">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <button class="btn btn-outline-danger" ng-click="deleteMod(mod)" title="Удалить">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

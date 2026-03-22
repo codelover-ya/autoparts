@@ -1,0 +1,93 @@
+<div class="container py-5">
+  <h2 class="fw-bold mb-4"><i class="fas fa-user-circle me-2 text-primary"></i>Мой профиль</h2>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold">Личные данные</div>
+        <div class="card-body">
+          <div class="alert alert-success" ng-if="saved">
+            <i class="fas fa-check-circle me-2"></i>Профиль сохранён!
+          </div>
+          <div class="alert alert-danger" ng-if="error">{{error}}</div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Электронная почта</label>
+            <input type="email" class="form-control" ng-model="user.email" disabled />
+          </div>
+          <div class="row g-3">
+            <div class="col">
+              <label class="form-label fw-semibold">Имя</label>
+              <input type="text" class="form-control" ng-model="user.first_name" />
+            </div>
+            <div class="col">
+              <label class="form-label fw-semibold">Фамилия</label>
+              <input type="text" class="form-control" ng-model="user.last_name" />
+            </div>
+          </div>
+          <div class="mb-3 mt-3">
+            <label class="form-label fw-semibold">Телефон</label>
+            <input type="tel" class="form-control" ng-model="user.phone" placeholder="+7 (999) 000-00-00" />
+          </div>
+          <button class="btn btn-primary w-100" ng-click="saveProfile()" ng-disabled="saving">
+            <span ng-if="!saving"><i class="fas fa-save me-2"></i>Сохранить изменения</span>
+            <span ng-if="saving"><span class="spinner-border spinner-border-sm me-2"></span>Сохраняю...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center fw-bold">
+          <span>Адреса доставки</span>
+          <button class="btn btn-sm btn-primary" ng-click="showAddForm = !showAddForm">
+            <i class="fas fa-plus me-1"></i>Добавить
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="card border mb-3" ng-if="showAddForm">
+            <div class="card-body">
+              <h6 class="fw-bold mb-3">Новый адрес</h6>
+              <div class="mb-2">
+                <input class="form-control form-control-sm" placeholder="Название (Дом/Работа)" ng-model="newAddress.label" />
+              </div>
+              <div class="mb-2">
+                <input class="form-control form-control-sm" placeholder="ФИО *" ng-model="newAddress.full_name" required />
+              </div>
+              <div class="mb-2">
+                <input class="form-control form-control-sm" placeholder="Улица и дом *" ng-model="newAddress.street" required />
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col"><input class="form-control form-control-sm" placeholder="Город *" ng-model="newAddress.city" required /></div>
+                <div class="col"><input class="form-control form-control-sm" placeholder="Регион" ng-model="newAddress.state" /></div>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col"><input class="form-control form-control-sm" placeholder="Индекс" ng-model="newAddress.postal_code" /></div>
+                <div class="col"><input class="form-control form-control-sm" placeholder="Страна" ng-model="newAddress.country" /></div>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-success" ng-click="addAddress()">Сохранить</button>
+                <button class="btn btn-sm btn-outline-secondary" ng-click="showAddForm=false">Отмена</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-muted text-center py-3" ng-if="addresses.length === 0 && !showAddForm">
+            <i class="fas fa-map-marker-alt mb-2 d-block"></i>Нет сохранённых адресов
+          </div>
+
+          <div class="border rounded p-3 mb-2 position-relative" ng-repeat="addr in addresses">
+            <span class="badge bg-primary position-absolute top-0 end-0 m-2">{{addr.label || 'Адрес'}}</span>
+            <p class="mb-0 fw-semibold">{{addr.full_name}}</p>
+            <p class="mb-0 small text-muted">{{addr.street}}</p>
+            <p class="mb-0 small text-muted">{{addr.city}}{{addr.state ? ', ' + addr.state : ''}} {{addr.postal_code}}</p>
+            <p class="mb-2 small text-muted">{{addr.country}}</p>
+            <button class="btn btn-sm btn-outline-danger" ng-click="deleteAddress(addr)">
+              <i class="fas fa-trash me-1"></i>Удалить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="container py-5">
+  <h2 class="fw-bold mb-4"><i class="fas fa-lock me-2 text-primary"></i>Оформление заказа</h2>
+
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="card shadow-sm">
+        <div class="card-header fw-bold">Адрес доставки</div>
+        <div class="card-body">
+          <div class="alert alert-danger" ng-if="error">{{error}}</div>
+
+          <div class="mb-3" ng-if="addresses.length > 0">
+            <label class="form-label fw-semibold">Сохранённые адреса</label>
+            <select class="form-select" ng-model="order.address_id"
+                    ng-options="a.id as (a.label + ': ' + a.full_name + ', ' + a.street + ', ' + a.city) for a in addresses">
+              <option value="">Выберите адрес...</option>
+            </select>
+          </div>
+
+          <div class="mb-3" ng-if="!order.address_id">
+            <label class="form-label fw-semibold">Или введите адрес вручную</label>
+            <textarea class="form-control" rows="3" ng-model="order.shipping_address"
+                      placeholder="ФИО, улица, город, индекс, страна"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Комментарий к заказу (необязательно)</label>
+            <textarea class="form-control" rows="2" ng-model="order.notes"
+                      placeholder="Особые пожелания..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">Состав заказа</div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush" ng-if="cart">
+            <li class="list-group-item d-flex justify-content-between small" ng-repeat="item in cart.items">
+              <span>{{item.product.name}} × {{item.quantity}}</span>
+              <span>{{(item.product.price * item.quantity) | number:2}} ₸</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between fw-bold">
+              <span>Итого</span>
+              <span class="text-primary">{{cart.total_amount | number:2}} ₸</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <button class="btn btn-success w-100 btn-lg fw-bold" ng-click="placeOrder()" ng-disabled="loading">
+        <span ng-if="!loading"><i class="fas fa-check me-2"></i>Подтвердить заказ</span>
+        <span ng-if="loading"><span class="spinner-border spinner-border-sm me-2"></span>Оформляю...</span>
+      </button>
+      <a ui-sref="cart" class="btn btn-outline-secondary w-100 mt-2">
+        <i class="fas fa-arrow-left me-2"></i>Назад в корзину
+      </a>
+    </div>
+  </div>
+</div>

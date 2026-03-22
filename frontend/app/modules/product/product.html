@@ -1,0 +1,107 @@
+<div class="container py-5">
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div class="alert alert-danger" ng-if="error && !loading">{{error}}</div>
+
+  <div ng-if="product && !loading">
+    <nav aria-label="breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a ui-sref="home">Главная</a></li>
+        <li class="breadcrumb-item"><a ui-sref="catalog">Каталог</a></li>
+        <li class="breadcrumb-item" ng-if="product.category">
+          <a ui-sref="catalog({category: product.category.id})">{{product.category.name}}</a>
+        </li>
+        <li class="breadcrumb-item active">{{product.name}}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-5">
+      <div class="col-md-5">
+        <div class="product-main-image mb-3 text-center border rounded p-3">
+          <img ng-src="{{selectedImage || 'https://placehold.co/500x500/e8e8e8/666?text=Нет+фото'}}"
+               class="img-fluid" style="max-height:400px;object-fit:contain" alt="{{product.name}}" />
+        </div>
+        <div class="d-flex gap-2 flex-wrap" ng-if="product.images && product.images.length > 1">
+          <div ng-repeat="img in product.images" class="product-thumb border rounded p-1 cursor-pointer"
+               ng-class="{active: selectedImage === img.url}" ng-click="selectImage(img)">
+            <img ng-src="{{img.url}}" width="60" height="60" style="object-fit:contain" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <p class="text-muted mb-1" ng-if="product.brand">
+          <a ui-sref="catalog({brand: product.brand.id})" class="text-decoration-none">
+            <strong>{{product.brand.name}}</strong>
+          </a>
+        </p>
+        <h1 class="h3 fw-bold mb-2">{{product.name}}</h1>
+        <div class="d-flex gap-3 mb-3 text-muted small">
+          <span>SKU: <strong>{{product.sku}}</strong></span>
+          <span ng-if="product.article_number">Артикул: <strong>{{product.article_number}}</strong></span>
+        </div>
+        <div class="mb-3">
+          <span class="display-6 fw-bold text-primary">{{product.price | number:2}} ₸</span>
+          <span class="ms-3 badge fs-6" ng-class="product.stock_quantity > 0 ? 'bg-success' : 'bg-danger'">
+            <i class="fas" ng-class="product.stock_quantity > 0 ? 'fa-check' : 'fa-times'"></i>
+            {{product.stock_quantity > 0 ? 'В наличии (' + product.stock_quantity + ' шт.)' : 'Нет в наличии'}}
+          </span>
+        </div>
+
+        <p class="text-muted mb-4">{{product.short_description}}</p>
+
+        <div class="d-flex align-items-center gap-3 mb-4" ng-if="product.stock_quantity > 0">
+          <div class="qty-input-group">
+            <button class="qty-btn" ng-click="setQty(quantity - 1)">
+              <i class="fas fa-minus"></i>
+            </button>
+            <input type="number" class="qty-input" ng-model="quantity"
+                   ng-change="setQty(quantity)"
+                   min="1" max="1000" />
+            <button class="qty-btn" ng-click="setQty(quantity + 1)">
+              <i class="fas fa-plus"></i>
+            </button>
+          </div>
+          <button class="btn btn-primary btn-lg flex-grow-1" ng-click="addToCart()" ng-disabled="adding">
+            <span ng-if="!adding"><i class="fas fa-cart-plus me-2"></i>Добавить в корзину</span>
+            <span ng-if="adding"><span class="spinner-border spinner-border-sm me-2"></span>Добавляю...</span>
+          </button>
+        </div>
+
+        <div class="alert alert-success" ng-if="addedMsg">
+          <i class="fas fa-check-circle me-2"></i>{{addedMsg}}
+          <a ui-sref="cart" class="alert-link ms-2">Перейти в корзину</a>
+        </div>
+        <div class="alert alert-danger" ng-if="error">{{error}}</div>
+
+        <div class="card mb-4" ng-if="product.compatibilities && product.compatibilities.length > 0">
+          <div class="card-header fw-semibold"><i class="fas fa-car me-2 text-primary"></i>Совместимые автомобили</div>
+          <div class="card-body p-0">
+            <table class="table table-sm mb-0">
+              <thead class="table-light">
+                <tr><th>Марка</th><th>Модель</th><th>Годы</th><th>Двигатель</th></tr>
+              </thead>
+              <tbody>
+                <tr ng-repeat="c in product.compatibilities">
+                  <td>{{c.car_model.car_brand.name}}</td>
+                  <td>{{c.car_model.name}}</td>
+                  <td>{{c.year_from || '–'}} – {{c.year_to || 'н.в.'}}</td>
+                  <td>{{c.engine_type || '–'}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4" ng-if="product.full_description">
+      <div class="col-12">
+        <h4 class="fw-bold mb-3">Описание товара</h4>
+        <p class="text-muted">{{product.full_description}}</p>
+      </div>
+    </div>
+  </div>
+</div>

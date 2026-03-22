@@ -1,0 +1,54 @@
+<div class="csp-page">
+
+  <!-- Header -->
+  <div class="csp-header">
+    <div class="container">
+      <h1 class="csp-title">Подбор запчастей по автомобилю</h1>
+      <p class="csp-subtitle">Выберите марку, модель и модификацию вашего автомобиля</p>
+    </div>
+  </div>
+
+  <div class="container csp-body">
+
+    <!-- Загрузка -->
+    <div class="text-center py-5" ng-if="loading">
+      <div class="spinner-border text-danger"></div>
+      <p class="text-muted mt-2">Загрузка марок...</p>
+    </div>
+
+    <div ng-if="!loading">
+
+      <!-- Поиск -->
+      <div class="csp-search-wrap">
+        <i class="fas fa-search csp-search-ico"></i>
+        <input class="csp-search-input" type="text" ng-model="brandSearch"
+               placeholder="Поиск марки..." />
+        <button class="csp-search-clear" ng-if="brandSearch" ng-click="brandSearch=''">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Сетка марок -->
+      <div class="csp-grid">
+        <div class="csp-card" ng-repeat="brand in allBrands | filter:{name: brandSearch} | orderBy:'name'"
+             ng-click="goToBrand(brand)">
+          <div class="csp-card-img">
+            <img ng-if="brand.logo_url" ng-src="{{brand.logo_url}}" alt="{{brand.name}}" />
+            <div ng-if="!brand.logo_url" class="csp-card-letter">
+              {{brand.name.charAt(0).toUpperCase()}}
+            </div>
+          </div>
+          <div class="csp-card-name">{{brand.name}}</div>
+        </div>
+      </div>
+
+      <!-- Нет результатов -->
+      <div class="csp-empty" ng-if="(allBrands | filter:{name: brandSearch}).length === 0">
+        <i class="fas fa-car fa-2x mb-3" style="color:var(--text-muted)"></i>
+        <p style="color:var(--text-muted)">Марка «{{brandSearch}}» не найдена</p>
+      </div>
+
+    </div>
+  </div>
+
+</div>

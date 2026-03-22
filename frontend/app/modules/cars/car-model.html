@@ -1,0 +1,72 @@
+<div class="container py-4">
+  <nav class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a ui-sref="home">Каталог</a></li>
+      <li class="breadcrumb-item"><a ui-sref="car-brand({brandId: carBrand.id})">{{carBrand.name}}</a></li>
+      <li class="breadcrumb-item active">{{carModel.name}}</li>
+    </ol>
+  </nav>
+
+  <h1 class="h5 fw-bold mb-1">
+    Запчасти {{carBrand.name}} {{carModel.name}} — купить в Алматы
+  </h1>
+  <p class="fw-semibold mb-4">Выберите модификацию {{carBrand.name}} {{carModel.name}}.</p>
+
+  <!-- Карточка модели -->
+  <div class="border rounded p-3 mb-4 d-flex align-items-center gap-3 bg-white" style="max-width:420px" ng-if="carModel">
+    <img src="https://placehold.co/120x80/f5f5f5/666?text={{carBrand.name}}"
+         alt="{{carModel.name}}" class="rounded" style="width:120px;height:80px;object-fit:cover" />
+    <div>
+      <div class="fw-bold">{{carBrand.name}}</div>
+      <div class="text-muted small">{{carModel.name}}</div>
+      <div class="text-muted small">{{carModel.year_from}} – {{carModel.year_to || 'н.в.'}}</div>
+    </div>
+  </div>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-danger"></div>
+    <p class="mt-2 text-muted">Загрузка модификаций...</p>
+  </div>
+
+  <div ng-if="!loading && modifications.length === 0" class="text-muted py-4">
+    <i class="fas fa-info-circle me-2"></i>Модификации не найдены.
+    <a ng-click="$state.go('catalog', {car_model_id: carModel.id})" class="text-primary ms-2" style="cursor:pointer">
+      Смотреть все запчасти
+    </a>
+  </div>
+
+  <!-- Таблица модификаций -->
+  <div class="table-responsive" ng-if="!loading && modifications.length > 0">
+    <table class="table table-hover align-middle border">
+      <thead class="table-light">
+        <tr>
+          <th>Модификация</th>
+          <th>Годы выпуска</th>
+          <th>Топливо</th>
+          <th class="text-center">Мощность л.с.</th>
+          <th>Код двигателя</th>
+          <th class="text-center">V см³</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="mod in modifications"
+            ng-click="selectModification(mod)"
+            class="mod-row">
+          <td class="fw-semibold">{{mod.name}}</td>
+          <td class="text-muted small">{{mod.year_from}}{{mod.year_to ? ' - ' + mod.year_to : ' - н.в.'}}</td>
+          <td class="small">{{mod.fuel_type || '—'}}</td>
+          <td class="text-center small">{{mod.power_hp || '—'}}</td>
+          <td class="small text-muted">{{mod.engine_code || '—'}}</td>
+          <td class="text-center small">{{mod.engine_volume_cc || '—'}}</td>
+          <td>
+            <button class="btn btn-danger btn-sm fw-bold px-3"
+                    ng-click="$event.stopPropagation(); selectModification(mod)">
+              Выбрать
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

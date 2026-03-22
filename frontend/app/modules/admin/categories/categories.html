@@ -1,0 +1,60 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Категории</h4>
+    <button class="btn btn-primary" ng-click="openCreate()">
+      <i class="fas fa-plus me-2"></i>Добавить категорию
+    </button>
+  </div>
+
+  <div class="card shadow-sm mb-4" ng-if="showForm">
+    <div class="card-header fw-bold">{{editId ? 'Редактировать' : 'Новая'}} категория</div>
+    <div class="card-body">
+      <div class="alert alert-danger" ng-if="error">{{error}}</div>
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">Название <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" ng-model="form.name" required />
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">Описание</label>
+          <input type="text" class="form-control" ng-model="form.description" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end gap-2">
+          <button class="btn btn-success" ng-click="save()"><i class="fas fa-save me-1"></i>Сохранить</button>
+          <button class="btn btn-outline-secondary" ng-click="cancelForm()">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <div class="text-center py-4 text-muted" ng-if="categories.length === 0">
+        <i class="fas fa-tags fa-2x mb-2"></i><p>Категорий пока нет</p>
+      </div>
+      <table class="table table-hover mb-0 align-middle" ng-if="categories.length > 0">
+        <thead class="table-light">
+          <tr><th>Название</th><th>Slug</th><th>Описание</th><th class="text-center">Активна</th><th class="text-end">Действия</th></tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="cat in categories">
+            <td class="fw-semibold">{{cat.name}}</td>
+            <td class="text-muted small">{{cat.slug}}</td>
+            <td class="small text-muted">{{cat.description | limitTo:50}}</td>
+            <td class="text-center">
+              <span class="badge" ng-class="cat.is_active ? 'bg-success' : 'bg-secondary'">
+                {{cat.is_active ? 'Да' : 'Нет'}}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" ng-click="openEdit(cat)"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-outline-danger" ng-click="delete(cat)"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

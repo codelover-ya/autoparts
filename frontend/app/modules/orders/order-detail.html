@@ -1,0 +1,76 @@
+<div class="container py-5">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a ui-sref="orders" class="btn btn-outline-secondary btn-sm">
+      <i class="fas fa-arrow-left me-1"></i> Мои заказы
+    </a>
+    <h3 class="fw-bold mb-0" ng-if="order">Заказ #{{order.id}}</h3>
+  </div>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div class="row g-4" ng-if="order && !loading">
+    <div class="col-md-8">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Состав заказа</div>
+        <div class="card-body p-0">
+          <table class="table mb-0 align-middle">
+            <thead class="table-light">
+              <tr><th>Товар</th><th>Артикул</th><th class="text-center">Кол-во</th><th class="text-end">Цена</th><th class="text-end">Итого</th></tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="item in order.items">
+                <td>{{item.product_name}}</td>
+                <td class="text-muted small">{{item.product_sku}}</td>
+                <td class="text-center">{{item.quantity}}</td>
+                <td class="text-end">{{item.unit_price | number:2}} ₸</td>
+                <td class="text-end fw-bold">{{item.total_price | number:2}} ₸</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" class="text-end fw-bold">Итого по заказу</td>
+                <td class="text-end fw-bold text-primary fs-5">{{order.total_amount | number:2}} ₸</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card shadow-sm" ng-if="order.shipping_address">
+        <div class="card-header fw-bold">Адрес доставки</div>
+        <div class="card-body">
+          <p class="mb-0 text-muted">{{order.shipping_address}}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Статус заказа</div>
+        <div class="card-body">
+          <span class="badge fs-6 {{statusClass(order.status)}} text-uppercase mb-3 d-block text-center py-2">
+            {{statusLabel(order.status)}}
+          </span>
+          <p class="text-muted small mb-0">
+            Оформлен: {{order.created_at | date:'dd.MM.yyyy HH:mm'}}
+          </p>
+        </div>
+      </div>
+
+      <div class="card shadow-sm" ng-if="order.status_history && order.status_history.length > 0">
+        <div class="card-header fw-bold">История статусов</div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item small" ng-repeat="h in order.status_history">
+            <div class="d-flex justify-content-between">
+              <span class="badge bg-secondary text-uppercase">{{statusLabel(h.status)}}</span>
+              <span class="text-muted">{{h.created_at | date:'dd.MM.yyyy'}}</span>
+            </div>
+            <p class="mb-0 mt-1 text-muted" ng-if="h.comment">{{h.comment}}</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

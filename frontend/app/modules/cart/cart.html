@@ -1,0 +1,88 @@
+<div class="container py-5">
+  <h2 class="fw-bold mb-4"><i class="fas fa-shopping-cart me-2 text-primary"></i>Корзина</h2>
+
+  <div class="text-center py-5" ng-if="loading">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div ng-if="!loading">
+    <div class="text-center py-5" ng-if="!cart || cart.items.length === 0">
+      <i class="fas fa-cart-plus fa-4x text-muted mb-3"></i>
+      <h4 class="text-muted">Корзина пуста</h4>
+      <p class="text-muted">Перейдите в каталог, чтобы найти нужные запчасти.</p>
+      <a ui-sref="catalog" class="btn btn-primary btn-lg">Перейти в каталог</a>
+    </div>
+
+    <div class="row g-4" ng-if="cart && cart.items.length > 0">
+      <div class="col-md-8">
+        <div class="card shadow-sm">
+          <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+              <div class="list-group-item py-3" ng-repeat="item in cart.items">
+                <div class="d-flex gap-3 align-items-center">
+                  <img ng-src="{{getImage(item.product)}}" width="70" height="70"
+                       class="rounded border" style="object-fit:contain" />
+                  <div class="flex-grow-1">
+                    <h6 class="mb-1">
+                      <a ui-sref="product({slug: item.product.slug})" class="text-decoration-none text-dark fw-semibold">
+                        {{item.product.name}}
+                      </a>
+                    </h6>
+                    <p class="text-muted small mb-1">SKU: {{item.product.sku}}</p>
+                    <p class="text-primary fw-bold mb-0">{{item.product.price | number:2}} ₸</p>
+                  </div>
+                  <div class="input-group" style="width:110px">
+                    <button class="btn btn-outline-secondary btn-sm"
+                            ng-click="updateQuantity(item, item.quantity - 1)">
+                      <i class="fas fa-minus"></i>
+                    </button>
+                    <input type="number" class="form-control form-control-sm text-center"
+                           ng-model="item.quantity" min="1"
+                           ng-change="updateQuantity(item, item.quantity)" />
+                    <button class="btn btn-outline-secondary btn-sm"
+                            ng-click="updateQuantity(item, item.quantity + 1)">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                  <div class="text-end" style="min-width:80px">
+                    <p class="fw-bold mb-1">{{(item.product.price * item.quantity) | number:2}} ₸</p>
+                    <button class="btn btn-link text-danger btn-sm p-0" ng-click="removeItem(item)">
+                      <i class="fas fa-trash"></i> Удалить
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card shadow-sm sticky-top" style="top:80px">
+          <div class="card-header fw-bold">Итого</div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Товары ({{cart.items.length}})</span>
+              <span>{{cart.total_amount | number:2}} ₸</span>
+            </div>
+            <div class="d-flex justify-content-between mb-3">
+              <span class="text-muted">Доставка</span>
+              <span class="text-success">Бесплатно</span>
+            </div>
+            <hr />
+            <div class="d-flex justify-content-between mb-4">
+              <span class="fw-bold fs-5">Итого</span>
+              <span class="fw-bold fs-5 text-primary">{{cart.total_amount | number:2}} ₸</span>
+            </div>
+            <button class="btn btn-primary w-100 btn-lg fw-bold" ng-click="checkout()">
+              <i class="fas fa-lock me-2"></i>Оформить заказ
+            </button>
+            <a ui-sref="catalog" class="btn btn-outline-secondary w-100 mt-2">
+              <i class="fas fa-arrow-left me-2"></i>Продолжить покупки
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
